@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111015">
+<meta name="description" content="抖果短剧 · 抖果游戏 永不失联页：域名更换时，从这里找回最新地址。">
+<title>抖果 · 永不失联（短剧 / 游戏）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f0315a'/%3E%3Cpath d='M32 12c-9.4 0-17 7.6-17 16.8C15 41 30 53 31.2 54c.5.4 1.1.4 1.6 0C34 53 49 41 49 28.8 49 19.6 41.4 12 32 12z' fill='%23fff'/%3E%3Cpath d='M28 23l11 6.8-11 6.8z' fill='%23f0315a'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#111015;--card:#1f1c25;--card2:#26222f;--line:#2c2833;--text:#f5f3f7;--muted:#a29daa;
+--accent:#ff6a3d;--accent2:#f0315a;--ok:#3ccf8e;--warn:#f5b548;
+--grad:linear-gradient(135deg,#ff8a3d,#ff6a3d 45%,#f0315a);--r:18px;--r-sm:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:var(--bg);color:var(--text);line-height:1.5;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+-webkit-font-smoothing:antialiased;padding:28px 16px calc(40px + env(safe-area-inset-bottom))}
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:.16;pointer-events:none;
+background:radial-gradient(560px 320px at 50% -60px,#ff6a3d,transparent 72%),
+radial-gradient(480px 300px at 90% 110%,rgba(240,49,90,.55),transparent 70%)}
+.wrap{max-width:1040px;margin:0 auto}
+[hidden]{display:none !important}
+/* 顶栏 */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{flex:none;width:48px;height:48px;border-radius:14px;background:var(--grad);display:grid;place-items:center;
+box-shadow:0 10px 26px rgba(240,49,90,.35)}
+.brand-mark svg{width:28px;height:28px}
+.brand-title{font-size:clamp(22px,3vw,28px);font-weight:800;line-height:1.2;white-space:nowrap;
+background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand-sub{margin-top:2px;font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);
+background:transparent;color:var(--text);font-size:13px;font-weight:600;padding:0 14px;border-radius:999px;cursor:pointer;
+text-decoration:none;white-space:nowrap;transition:border-color .16s,color .16s,background .16s}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.ghost.ok{border-color:var(--ok);color:var(--ok)}
+.ghost:focus-visible,.primary:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 收藏提示 */
+.notice{margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+padding:12px 16px;border-radius:var(--r-sm);background:rgba(255,106,61,.08);border:1px solid rgba(255,106,61,.22)}
+.notice.warn{background:rgba(245,181,72,.08);border-color:rgba(245,181,72,.32)}
+.notice-main{flex:1;min-width:0;font-size:14px}
+.notice-url{display:inline-block;margin-left:10px;font-size:13px;color:var(--muted);word-break:break-all}
+.notice.warn .notice-url{display:block;margin-left:0;margin-top:4px}
+/* 站点卡片 */
+.sites{margin-top:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.site{min-width:0;display:flex;flex-direction:column;gap:14px;padding:20px;background:var(--card);border:1px solid var(--line);
+border-radius:var(--r);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.site-head{display:flex;align-items:center;gap:12px;min-width:0}
+.site-icon{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--card2);
+border:1px solid var(--line)}
+.site-icon svg{width:24px;height:24px}
+.site-icon.drama{color:#ff8a3d}
+.site-icon.game{color:#f0315a}
+.site-name{flex:1;min-width:0}
+.site-name h2{font-size:18px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site-tag{margin-top:2px;font-size:12.5px;color:var(--muted)}
+.state{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:0 10px;border-radius:999px;
+border:1px solid var(--line);font-size:11px;color:var(--muted);white-space:nowrap}
+.state i{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.state.ok i{background:var(--ok)}
+.state.built i{background:var(--warn)}
+.primary{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 16px;border-radius:14px;background:var(--grad);
+color:#fff;text-decoration:none;box-shadow:0 10px 26px rgba(240,49,90,.35);transition:transform .16s,box-shadow .16s}
+.primary:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(240,49,90,.45)}
+.primary:active{transform:translateY(0)}
+.primary-label{flex:none;font-size:13px;font-weight:700;opacity:.92;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.18)}
+.primary-value{flex:1;min-width:0;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.primary-arrow{flex:none;font-size:16px}
+.sec-title{margin-bottom:8px;font-size:12px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;max-width:100%;padding:0 14px;border-radius:999px;
+border:1px solid var(--line);background:transparent;color:var(--text);font-size:13px;text-decoration:none;cursor:pointer;
+transition:border-color .16s,color .16s}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.ok{border-color:var(--ok);color:var(--ok)}
+.chip-label{flex:none;font-weight:600;color:var(--accent)}
+.chip:hover .chip-label{color:inherit}
+.chip-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.site-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;
+justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.site-meta{font-size:12px;color:var(--muted)}
+.site-links{display:flex;gap:8px;flex-wrap:wrap}
+.foot{margin-top:28px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
+/* 响应式 */
+@media (max-width:860px){.sites{grid-template-columns:1fr}}
+@media (pointer:coarse){.chip{min-height:44px}}
+@media (max-width:420px){
+  body{padding:20px 12px calc(32px + env(safe-area-inset-bottom))}
+  .site{padding:16px}
+  .brand-title{font-size:22px}
+  .primary{padding:10px 12px}
+  .site-foot{flex-direction:column;align-items:stretch}
+  .site-links{width:100%}
+  .site-links .ghost{flex:1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}.primary:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.3c-4.2 0-7.6 3.4-7.6 7.5 0 5.5 6.7 11.2 7.2 11.6.2.2.6.2.8 0 .5-.4 7.2-6.1 7.2-11.6 0-4.1-3.4-7.5-7.6-7.5z" fill="#fff"/><path d="M10.1 7.6l5.2 3.2-5.2 3.2z" fill="#f0315a"/></svg></span>
+      <div class="brand-text">
+        <h1 class="brand-title" data-i18n="title">永不失联</h1>
+        <p class="brand-sub" data-i18n="subtitle">抖果短剧 · 抖果游戏 双站导航</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="ghost" id="langBtn" aria-label="Switch language">EN</button>
+      <button type="button" class="ghost" id="saveBtn" data-i18n="save">保存地址为图片</button>
+    </div>
+  </header>
+
+  <section class="notice" id="notice">
+    <div class="notice-main">
+      <strong id="noticeText" data-i18n="bookmark">收藏本页地址，任一站点换域名时都能从这里找回。</strong>
+      <span class="notice-url" id="pageUrl">https://aidouguo.github.io/aidouguopage/</span>
+    </div>
+    <button type="button" class="ghost" id="copyPageBtn" data-i18n="copy">复制</button>
+  </section>
+
+  <main class="sites" id="sites">
+    <!-- 卡片：静态兜底内容直接写在 HTML 里（无 JS 也能用）；脚本读取 drama/index.html、game/index.html 内嵌的 DATA 后刷新 -->
+    <article class="site" data-site="drama">
+      <div class="site-head">
+        <span class="site-icon drama" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3.6 9.2 6 3.7a1 1 0 0 1 1.3-.5l12.6 5.2"/><path d="M8.3 8.4l1.9-4.2M13.2 8.4l1.9-4.2"/><path d="M10.6 12.6l4.2 2.4-4.2 2.4z" fill="currentColor" stroke="none"/></svg></span>
+        <div class="site-name">
+          <h2 class="site-brand">抖果短剧</h2>
+          <p class="site-tag" data-i18n="dramaTag">短剧 · 高清剧集</p>
+        </div>
+        <span class="state" data-state="pending"><i aria-hidden="true"></i><span class="state-text">…</span></span>
+      </div>
+      <a class="primary" href="https://aidouguo.com" target="_blank" rel="noopener">
+        <span class="primary-label">最新地址</span><span class="primary-value">https://aidouguo.com</span><span class="primary-arrow" aria-hidden="true">→</span>
+      </a>
+      <div class="sec" data-sec="entries" hidden><div class="sec-title" data-i18n="entries">其他入口</div><div class="chips"></div></div>
+      <div class="sec" data-sec="navs" hidden><div class="sec-title" data-i18n="navs">备用导航入口</div><div class="chips"></div></div>
+      <div class="site-foot">
+        <span class="site-meta" data-meta="updated" hidden></span>
+        <div class="site-links">
+          <a class="ghost" href="drama/" data-i18n="full">完整防走丢页 →</a>
+          <button type="button" class="ghost" data-copy="https://aidouguo.com" data-i18n="copy">复制</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="site" data-site="game">
+      <div class="site-head">
+        <span class="site-icon game" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 7h10.8a4.5 4.5 0 0 1 4.4 5.5l-.9 4a2.8 2.8 0 0 1-4.8 1.2L14.5 16h-5l-1.6 1.7a2.8 2.8 0 0 1-4.8-1.2l-.9-4A4.5 4.5 0 0 1 6.6 7z"/><path d="M8 10.4v3.2M6.4 12h3.2"/><circle cx="15.4" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="17.8" cy="13.2" r="1" fill="currentColor" stroke="none"/></svg></span>
+        <div class="site-name">
+          <h2 class="site-brand">抖果游戏</h2>
+          <p class="site-tag" data-i18n="gameTag">游戏 · 即点即玩</p>
+        </div>
+        <span class="state" data-state="pending"><i aria-hidden="true"></i><span class="state-text">…</span></span>
+      </div>
+      <a class="primary" href="https://game.aidouguo.com" target="_blank" rel="noopener">
+        <span class="primary-label">最新地址</span><span class="primary-value">https://game.aidouguo.com</span><span class="primary-arrow" aria-hidden="true">→</span>
+      </a>
+      <div class="sec" data-sec="entries" hidden><div class="sec-title" data-i18n="entries">其他入口</div><div class="chips"></div></div>
+      <div class="sec" data-sec="navs" hidden><div class="sec-title" data-i18n="navs">备用导航入口</div><div class="chips"></div></div>
+      <div class="site-foot">
+        <span class="site-meta" data-meta="updated" hidden></span>
+        <div class="site-links">
+          <a class="ghost" href="game/" data-i18n="full">完整防走丢页 →</a>
+          <button type="button" class="ghost" data-copy="https://game.aidouguo.com" data-i18n="copy">复制</button>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <p data-i18n="footNote">本页独立托管，主站暂时打不开时也能打开；最新地址以各站「完整防走丢页」为准。</p>
+  </footer>
+</div>
+
+<script>
+var I18N = {
+  zh: {title: '永不失联', subtitle: '抖果短剧 · 抖果游戏 双站导航', save: '保存地址为图片', copy: '复制', copied: '已复制',
+       bookmark: '收藏本页地址，任一站点换域名时都能从这里找回。', dramaTag: '短剧 · 高清剧集', gameTag: '游戏 · 即点即玩',
+       entries: '其他入口', navs: '备用导航入口', full: '完整防走丢页 →', updated: '更新于',
+       stateSyncing: '同步中', stateOk: '已同步', stateBuilt: '内置地址',
+       stateBuiltTip: '暂时读不到该站的防走丢页，先显示内置地址', from404: '你访问的旧地址已失效，下面都是最新入口。',
+       docTitle: '抖果 · 永不失联（短剧 / 游戏）', langBtn: 'EN', imgTitle: '抖果 · 永不失联', imgSub: '短剧 / 游戏 双站最新地址',
+       imgNav: '导航页', imgUpdated: '更新于'},
+  en: {title: 'Never lose us', subtitle: 'Douguo Drama · Douguo Games', save: 'Save as image', copy: 'Copy', copied: 'Copied',
+       bookmark: 'Bookmark this page — whenever a domain changes, find the latest address here.', dramaTag: 'Drama · HD series', gameTag: 'Games · Play instantly',
+       entries: 'More entrances', navs: 'Backup entrances', full: 'Full lost-nav page →', updated: 'Updated',
+       stateSyncing: 'Syncing', stateOk: 'Synced', stateBuilt: 'Built-in',
+       stateBuiltTip: 'Could not read this site\'s lost-nav page; showing built-in address',
+       from404: 'That old link no longer works — everything below is current.',
+       docTitle: 'Douguo · Never Lost (Drama & Games)', langBtn: '中文', imgTitle: 'Douguo · Never lose us', imgSub: 'Latest addresses for Drama & Games',
+       imgNav: 'Navigation page', imgUpdated: 'Updated'}
+};
+/* 站点登记：page = 子页（由各站后台「防走丢 → 一键发布」覆盖），fallback = 无 JS / 子页读取失败时的内置地址 */
+var SITES = {
+  drama: {page: 'drama/index.html', brand: '抖果短剧',
+          fallback: {brand: '抖果短剧', entries: [{label: '最新地址', value: 'https://aidouguo.com', url: 'https://aidouguo.com', primary: true}], navs: [], updated_text: ''}},
+  game:  {page: 'game/index.html', brand: '抖果游戏',
+          fallback: {brand: '抖果游戏', entries: [{label: '最新地址', value: 'https://game.aidouguo.com', url: 'https://game.aidouguo.com', primary: true}], navs: [], updated_text: ''}}
+};
+var LANG = 'zh';
+var words = I18N[LANG];
+
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function safeUrl(u) { u = String(u == null ? '' : u).trim(); return /^https?:\/\/\S+$/i.test(u) ? u : ''; }
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = String(text);
+  return n;
+}
+
+/* ---------- 复制 ---------- */
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+}
+function copyText(text, btn) {
+  var done = function () {
+    if (!btn) return;
+    var old = btn.getAttribute('data-i18n') ? words[btn.getAttribute('data-i18n')] : btn.textContent;
+    btn.classList.add('ok');
+    btn.textContent = words.copied;
+    setTimeout(function () { btn.classList.remove('ok'); btn.textContent = old; }, 1400);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function bindCopy(root) {
+  $all('[data-copy]', root).forEach(function (b) {
+    if (b._copyBound) return;
+    b._copyBound = true;
+    b.addEventListener('click', function () { copyText(b.getAttribute('data-copy'), b); });
+  });
+}
+
+/* ---------- 语言 ---------- */
+function applyLang(lang) {
+  LANG = I18N[lang] ? lang : 'zh';
+  words = I18N[LANG];
+  document.documentElement.lang = LANG;
+  document.title = words.docTitle;
+  $all('[data-i18n]').forEach(function (n) { n.textContent = words[n.getAttribute('data-i18n')]; });
+  $('#langBtn').textContent = words.langBtn;
+  $all('.site').forEach(function (card) { paintState(card); });
+  try { localStorage.setItem('dglang', LANG); } catch (e) {}
+}
+$('#langBtn').addEventListener('click', function () { applyLang(LANG === 'zh' ? 'en' : 'zh'); });
+
+/* ---------- 卡片渲染 ---------- */
+function siteCard(slug) { return $('.site[data-site="' + slug + '"]'); }
+function paintState(card) {
+  var st = $('.state', card), key = st.getAttribute('data-state');
+  var text = {pending: words.stateSyncing, ok: words.stateOk, built: words.stateBuilt}[key] || '';
+  st.className = 'state ' + key;
+  $('.state-text', st).textContent = text;
+  if (key === 'built') st.title = words.stateBuiltTip; else st.removeAttribute('title');
+}
+function setState(slug, key) { var st = $('.state', siteCard(slug)); st.setAttribute('data-state', key); paintState(siteCard(slug)); }
+
+function renderSite(slug, data) {
+  var card = siteCard(slug), site = SITES[slug];
+  site.data = data;
+  $('.site-brand', card).textContent = data.brand || site.brand;
+  var entries = (data.entries || []).filter(function (e) { return e && String(e.value || '').trim(); });
+  var primary = entries.filter(function (e) { return e.primary; })[0] || entries[0] || site.fallback.entries[0];
+  var href = safeUrl(primary.url) || safeUrl(primary.value) || site.fallback.entries[0].url;
+  var a = $('.primary', card);
+  a.setAttribute('href', href);
+  $('.primary-label', a).textContent = primary.label || '—';
+  $('.primary-value', a).textContent = primary.value;
+  $('.primary-value', a).title = primary.value;
+  $('.site-links [data-copy]', card).setAttribute('data-copy', primary.value);
+
+  /* 其他入口：可点的渲染成链接，不可点的渲染成复制 */
+  var secE = $('[data-sec="entries"]', card), chipsE = $('.chips', secE);
+  chipsE.textContent = '';
+  entries.forEach(function (e) {
+    if (e === primary) return;
+    var link = safeUrl(e.url), node;
+    if (link) {
+      node = el('a', 'chip'); node.href = link; node.target = '_blank'; node.rel = 'noopener';
+    } else {
+      node = el('button', 'chip'); node.type = 'button'; node.setAttribute('data-copy', e.value);
+    }
+    node.appendChild(el('span', 'chip-label', e.label));
+    node.appendChild(el('span', 'chip-value', e.value));
+    node.title = e.value;
+    chipsE.appendChild(node);
+  });
+  secE.hidden = !chipsE.children.length;
+
+  /* 备用导航入口（子页 .ln-nav） */
+  var secN = $('[data-sec="navs"]', card), chipsN = $('.chips', secN), seen = {};
+  chipsN.textContent = '';
+  (data.navs || []).forEach(function (n) {
+    var link = safeUrl(n.url);
+    if (!link || seen[link]) return;
+    seen[link] = true;
+    var node = el('a', 'chip', n.name || link);
+    node.href = link; node.target = '_blank'; node.rel = 'noopener'; node.title = link;
+    chipsN.appendChild(node);
+  });
+  secN.hidden = !chipsN.children.length;
+
+  var meta = $('[data-meta="updated"]', card);
+  meta.hidden = !data.updated_text;
+  meta.textContent = words.updated + ' ' + (data.updated_text || '');
+  bindCopy(card);
+}
+
+/* 从子页 HTML 里取内嵌数据：单行 var DATA = {...}; + .ln-nav 备用入口（不执行子页脚本） */
+function parsePage(text) {
+  var out = {entries: [], navs: [], brand: '', updated_text: ''};
+  var i = text.indexOf('var DATA = ');
+  if (i < 0) throw new Error('no DATA');
+  var line = text.slice(i + 11).split('\n')[0].replace(/;\s*$/, '');
+  var d = JSON.parse(line);
+  out.brand = String(d.brand || '');
+  out.updated_text = String(d.updated_text || '');
+  out.entries = Array.isArray(d.entries) ? d.entries : [];
+  if (typeof DOMParser !== 'undefined') {
+    var doc = new DOMParser().parseFromString(text, 'text/html');
+    $all('.ln-nav', doc).forEach(function (a) {
+      out.navs.push({name: (a.textContent || '').trim(), url: a.getAttribute('href') || ''});
+    });
+  }
+  if (!out.entries.length) throw new Error('empty entries');
+  return out;
+}
+
+function enhance(slug) {
+  if (typeof fetch !== 'function') { setState(slug, 'built'); return; }
+  setState(slug, 'pending');
+  fetch(SITES[slug].page, {cache: 'no-cache'}).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+  }).then(function (text) {
+    renderSite(slug, parsePage(text));
+    setState(slug, 'ok');
+  }).catch(function () {
+    renderSite(slug, SITES[slug].fallback);
+    setState(slug, 'built');
+  });
+}
+
+/* ---------- 保存地址为图片（SVG foreignObject → canvas → PNG，与各站子页同一手法） ---------- */
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function cardMarkup() {
+  var W = 720, h = '';
+  h += '<div style="box-sizing:border-box;width:' + W + 'px;background:#1f1c25;border-radius:18px;padding:26px 24px;';
+  h += 'font-family:-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif;color:#f5f3f7">';
+  h += '<div style="font-size:26px;font-weight:800;background:linear-gradient(135deg,#ff8a3d,#ff6a3d 45%,#f0315a);';
+  h += '-webkit-background-clip:text;background-clip:text;color:transparent">' + esc(words.imgTitle) + '</div>';
+  h += '<div style="margin-top:4px;font-size:14px;color:#a29daa">' + esc(words.imgSub) + '</div>';
+  ['drama', 'game'].forEach(function (slug) {
+    var d = SITES[slug].data || SITES[slug].fallback, entries = d.entries || [];
+    var primary = entries.filter(function (e) { return e.primary; })[0] || entries[0];
+    h += '<div style="margin-top:22px;display:flex;align-items:baseline;gap:10px"><span style="font-size:17px;font-weight:800">' + esc(d.brand || SITES[slug].brand) + '</span>';
+    if (d.updated_text) h += '<span style="font-size:12px;color:#a29daa">' + esc(words.imgUpdated + ' ' + d.updated_text) + '</span>';
+    h += '</div>';
+    if (primary) {
+      h += '<div style="margin-top:10px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#ff8a3d,#ff6a3d 45%,#f0315a);color:#fff;display:flex;align-items:center;gap:10px">';
+      h += '<span style="font-size:13px;font-weight:700;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:999px">' + esc(primary.label) + '</span>';
+      h += '<span style="font-size:15px;font-weight:700;word-break:break-all">' + esc(primary.value) + '</span></div>';
+    }
+    entries.forEach(function (it) {
+      if (it === primary) return;
+      h += '<div style="margin-top:12px;padding-bottom:10px;border-bottom:1px dashed #2c2833;display:flex;align-items:flex-start;gap:10px">';
+      h += '<span style="flex:none;width:92px;font-size:13px;font-weight:600;color:#ff6a3d">' + esc(it.label) + '</span>';
+      h += '<span style="flex:1;font-size:14px;word-break:break-all">' + esc(it.value) + '</span></div>';
+    });
+  });
+  h += '<div style="margin-top:18px;padding-top:12px;border-top:1px solid #2c2833;font-size:12px;color:#a29daa;word-break:break-all">' + esc(words.imgNav + '：' + pageUrl()) + '</div>';
+  h += '</div>';
+  return h;
+}
+function saveImage() {
+  try {
+    var W = 720, PAD = 16, probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:-9999px;top:0';
+    probe.innerHTML = cardMarkup();
+    document.body.appendChild(probe);
+    var H = Math.ceil(probe.firstChild.getBoundingClientRect().height) + PAD * 2, SW = W + PAD * 2;
+    probe.remove();
+    /* 导出的是独立 SVG 文档，页面样式（含全局 box-sizing）不会带进去：容器与卡片都要显式 border-box，
+       画布宽度 = 卡片 + 两侧留白，否则右侧与底部会被裁掉 */
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + SW + '" height="' + H + '">'
+      + '<foreignObject width="100%" height="100%">'
+      + '<div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box;width:' + SW + 'px;background:#111015;padding:' + PAD + 'px">'
+      + cardMarkup() + '</div></foreignObject></svg>';
+    /* 当前 Chromium（158 实测）把 blob: 地址的 SVG（含 foreignObject）画到 canvas 视为污染画布
+       （toBlob 抛 Tainted canvases），用 data: 地址；导出失败一律退回复制文字，不让按钮静默无反应。 */
+    var url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    var img = new Image();
+    img.onload = function () {
+      var scale = 2, canvas = document.createElement('canvas');
+      canvas.width = SW * scale; canvas.height = H * scale;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) { fallbackCopy(plainAddresses()); return; }
+      ctx.fillStyle = '#111015'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      try {
+        canvas.toBlob(function (blob) {
+          if (!blob) { fallbackCopy(plainAddresses()); return; }
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'douguo-lost-nav.png';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+        }, 'image/png');
+      } catch (e) { fallbackCopy(plainAddresses()); }
+    };
+    img.onerror = function () { fallbackCopy(plainAddresses()); };
+    img.src = url;
+  } catch (e) { fallbackCopy(plainAddresses()); }
+}
+function plainAddresses() {
+  return ['drama', 'game'].map(function (slug) {
+    var d = SITES[slug].data || SITES[slug].fallback;
+    return (d.brand || SITES[slug].brand) + '\n' + (d.entries || []).map(function (x) { return x.label + ': ' + x.value; }).join('\n');
+  }).join('\n\n') + '\n\n' + words.imgNav + ': ' + pageUrl();
+}
+$('#saveBtn').addEventListener('click', saveImage);
+
+/* ---------- 页面地址 ---------- */
+function pageUrl() {
+  if (/^https?:$/.test(location.protocol)) return location.href.split(/[?#]/)[0];
+  return $('#pageUrl').textContent.trim();
+}
+
+/* ---------- 启动 ---------- */
+(function init() {
+  var saved = null;
+  try { saved = localStorage.getItem('dglang'); } catch (e) {}
+  applyLang(saved || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'));
+  var url = pageUrl();
+  $('#pageUrl').textContent = url;
+  $('#copyPageBtn').setAttribute('data-copy', url);
+  bindCopy(document);
+  if (/[?&]from=404(&|$)/.test(location.search)) {
+    $('#notice').classList.add('warn');
+    $('#noticeText').setAttribute('data-i18n', 'from404');
+    $('#noticeText').textContent = words.from404;
+  }
+  Object.keys(SITES).forEach(enhance);
+})();
+</script>
+</body>
+</html>

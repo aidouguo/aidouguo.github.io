@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>抖果短剧 · 永不失联 · 收藏保存地址</title>
+<style>
+:root{--bg:#111015;--card:#1f1c25;--line:#2c2833;--text:#f5f3f7;--muted:#a29daa;
+--accent:#ff6a3d;--accent2:#f0315a;--grad:linear-gradient(135deg,#ff8a3d,#ff6a3d 45%,#f0315a)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+display:flex;align-items:flex-start;justify-content:center;padding:28px 14px 44px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:.16;
+background:radial-gradient(560px 320px at 50% -60px,#ff6a3d,transparent 72%),
+radial-gradient(480px 300px at 90% 110%,rgba(240,49,90,.55),transparent 70%)}
+.ln-card{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);
+border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden}
+.ln-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:22px 20px 14px}
+.ln-title{font-size:21px;font-weight:800;line-height:1.35;
+background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ln-brand{margin-top:6px;font-size:13px;color:var(--muted)}
+.ln-save{flex:none;border:1px solid var(--line);background:transparent;color:var(--text);
+font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.ln-save:hover{border-color:var(--accent);color:var(--accent)}
+.ln-primary{display:flex;align-items:center;gap:10px;margin:6px 20px 4px;padding:14px 16px;
+border-radius:14px;background:var(--grad);color:#fff;text-decoration:none;
+box-shadow:0 10px 26px rgba(240,49,90,.35)}
+.ln-primary-label{flex:none;font-size:13px;font-weight:700;opacity:.92;
+padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.18)}
+.ln-primary-value{flex:1;min-width:0;font-size:15px;font-weight:700;overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+.ln-primary-arrow{flex:none;font-size:16px}
+.ln-rows{padding:10px 20px 4px}
+.ln-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.ln-row:last-child{border-bottom:0}
+.ln-label{flex:none;width:88px;font-size:13px;font-weight:600;color:var(--accent)}
+.ln-value-wrap{flex:1;min-width:0}
+.ln-value{font-size:14px;color:var(--text);word-break:break-all}
+.ln-link{color:var(--text);text-decoration:none;border-bottom:1px solid rgba(255,106,61,.4)}
+.ln-link:hover{color:var(--accent)}
+.ln-copy{flex:none;border:1px solid var(--line);background:transparent;color:var(--muted);
+font-size:12px;padding:5px 12px;border-radius:999px;cursor:pointer}
+.ln-copy:hover{border-color:var(--accent);color:var(--accent)}
+.ln-copy.ok{border-color:#3ccf8e;color:#3ccf8e}
+.ln-sec{margin:14px 20px 0;padding-top:14px;border-top:1px solid var(--line)}
+.ln-sec-title{font-size:12px;color:var(--muted);margin-bottom:10px}
+.ln-navs{display:flex;flex-wrap:wrap;gap:8px}
+.ln-nav{border:1px solid var(--line);background:transparent;color:var(--text);font-size:13px;
+padding:9px 14px;border-radius:999px;cursor:pointer;text-decoration:none}
+.ln-nav:hover{border-color:var(--accent);color:var(--accent)}
+.ln-notice{margin:16px 20px 0;padding:10px 12px;border-radius:10px;background:rgba(255,106,61,.08);
+font-size:12.5px;line-height:1.6;color:var(--muted)}
+.ln-foot{padding:16px 20px 20px;font-size:12px;color:var(--muted);text-align:center}
+@media (min-width:641px) and (min-height:560px){body{align-items:center}}
+@media (max-width:420px){.ln-label{width:72px}.ln-title{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="ln-card" id="card">
+  <div class="ln-head">
+    <div><h1 class="ln-title">永不失联 · 收藏保存地址</h1><div class="ln-brand">抖果短剧</div></div>
+    <button type="button" class="ln-save" onclick="saveImage()">保存地址为图片</button>
+  </div>
+  <a class="ln-primary" href="https://aidouguo.com" target="_blank" rel="noopener"><span class="ln-primary-label">最新地址</span><span class="ln-primary-value">https://aidouguo.com</span><span class="ln-primary-arrow">→</span></a>
+  
+  <div class="ln-notice">请收藏本页地址。域名更换时，从本页或任一备用入口都能找回最新地址。</div>
+  <div class="ln-foot">抖果短剧 · 更新于 2026-12-09 22:53</div>
+</div>
+<script>
+var DATA = {"brand": "抖果短剧", "title": "永不失联 · 收藏保存地址", "entries": [{"label": "最新地址", "value": "https://aidouguo.com", "url": "https://aidouguo.com", "primary": true}], "updated_text": "2026-12-09 22:53", "lang": "zh"};
+function copyText(text, btn) {
+  var done = function () {
+    if (!btn) return;
+    var old = btn.textContent;
+    btn.classList.add('ok');
+    btn.textContent = '已复制';
+    setTimeout(function () { btn.classList.remove('ok'); btn.textContent = old; }, 1400);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+}
+(function bind() {
+  var btns = document.querySelectorAll('.ln-copy');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function (ev) { copyText(ev.target.getAttribute('data-copy'), ev.target); });
+  }
+})();
+/* 卡片快照（内联样式版，与页面同视觉）：SVG foreignObject → canvas → PNG 下载 */
+function cardMarkup() {
+  var e = DATA.entries, h = '';
+  h += '<div style="box-sizing:border-box;width:640px;background:#1f1c25;border-radius:18px;padding:26px 24px;';
+  h += 'font-family:-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif;color:#f5f3f7">';
+  h += '<div style="font-size:24px;font-weight:800;background:linear-gradient(135deg,#ff8a3d,#ff6a3d 45%,#f0315a);';
+  h += '-webkit-background-clip:text;background-clip:text;color:transparent">' + DATA.title + '</div>';
+  h += '<div style="margin-top:6px;font-size:14px;color:#a29daa">' + DATA.brand + '</div>';
+  for (var i = 0; i < e.length; i++) {
+    var it = e[i];
+    if (it.primary) {
+      h += '<div style="margin-top:16px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#ff8a3d,#ff6a3d 45%,#f0315a);color:#fff;display:flex;align-items:center;gap:10px">';
+      h += '<span style="font-size:13px;font-weight:700;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:999px">' + it.label + '</span>';
+      h += '<span style="font-size:15px;font-weight:700">' + it.value + '</span></div>';
+    } else {
+      h += '<div style="margin-top:12px;padding-bottom:10px;border-bottom:1px dashed #2c2833;display:flex;align-items:flex-start;gap:10px">';
+      h += '<span style="flex:none;width:92px;font-size:13px;font-weight:600;color:#ff6a3d">' + it.label + '</span>';
+      h += '<span style="flex:1;font-size:14px;word-break:break-all">' + it.value + '</span></div>';
+    }
+  }
+  h += '<div style="margin-top:16px;font-size:12px;color:#a29daa;text-align:center">' + DATA.brand + ' · 更新于 ' + DATA.updated_text + '</div>';
+  h += '</div>';
+  return h;
+}
+function saveImage() {
+  function bail() { fallbackCopy(DATA.entries.map(function (x) { return x.label + ': ' + x.value; }).join('\n')); }
+  try {
+    var W = 640, PAD = 16, probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:-9999px;top:0';
+    probe.innerHTML = cardMarkup();
+    document.body.appendChild(probe);
+    var H = Math.ceil(probe.firstChild.getBoundingClientRect().height) + PAD * 2, SW = W + PAD * 2;
+    probe.remove();
+    /* 导出的是独立 SVG 文档，页面样式（含全局 box-sizing）不会带进去：容器与卡片都要显式 border-box，
+       画布宽度 = 卡片 + 两侧留白，否则右侧与底部会被裁掉 */
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + SW + '" height="' + H + '">'
+      + '<foreignObject width="100%" height="100%">'
+      + '<div xmlns="http://www.w3.org/1999/xhtml" style="box-sizing:border-box;width:' + SW + 'px;background:#111015;padding:' + PAD + 'px">'
+      + cardMarkup() + '</div></foreignObject></svg>';
+    /* 当前 Chromium（158 实测）把 blob: 地址的 SVG（含 foreignObject）画到 canvas 视为污染画布
+       （toBlob 抛 Tainted canvases），改用 data: 地址；导出失败一律退回复制文字，不让按钮静默无反应。 */
+    var url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    var img = new Image();
+    img.onload = function () {
+      var scale = 2, canvas = document.createElement('canvas');
+      canvas.width = SW * scale; canvas.height = H * scale;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#111015'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      try {
+        canvas.toBlob(function (blob) {
+          if (!blob) { bail(); return; }
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = DATA.brand + '-lost-nav.png';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+        }, 'image/png');
+      } catch (e) { bail(); }
+    };
+    img.onerror = function () { bail(); };
+    img.src = url;
+  } catch (e) { bail(); }
+}
+</script>
+</body>
+</html>

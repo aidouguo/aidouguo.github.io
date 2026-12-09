@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111015">
+<title>地址已更新 · 抖果永不失联</title>
+<style>
+:root{--bg:#111015;--card:#1f1c25;--line:#2c2833;--text:#f5f3f7;--muted:#a29daa;--accent:#ff6a3d;--accent2:#f0315a;
+--grad:linear-gradient(135deg,#ff8a3d,#ff6a3d 45%,#f0315a)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 14px;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6}
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:.16;pointer-events:none;
+background:radial-gradient(560px 320px at 50% -60px,#ff6a3d,transparent 72%)}
+.card{width:100%;max-width:520px;padding:24px 20px;background:var(--card);border:1px solid var(--line);border-radius:18px;
+box-shadow:0 24px 60px rgba(0,0,0,.5)}
+h1{font-size:20px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{margin-top:10px;font-size:14px;color:var(--muted)}
+.primary{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:16px;padding:10px 16px;border-radius:14px;
+background:var(--grad);color:#fff;font-size:15px;font-weight:700;text-decoration:none;box-shadow:0 10px 26px rgba(240,49,90,.35)}
+.primary:hover{filter:brightness(1.06)}
+ul{list-style:none;margin-top:16px;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px}
+li b{flex:none;width:72px;font-size:13px;color:var(--accent)}
+li a{flex:1;min-width:0;color:var(--text);text-decoration:none;word-break:break-all}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>地址已更新 / This page has moved</h1>
+  <p>你访问的页面已不存在，正在带你回到「永不失联」导航页；没有自动跳转时请点下方按钮。<br>
+     Redirecting to the navigation page — if nothing happens, use the button below.</p>
+  <a class="primary" id="hub" href="https://aidouguo.github.io/aidouguopage/">→ 永不失联导航页</a>
+  <ul>
+    <li><b>短剧</b><a href="https://aidouguo.com" target="_blank" rel="noopener">https://aidouguo.com</a></li>
+    <li><b>游戏</b><a href="https://game.aidouguo.com" target="_blank" rel="noopener">https://game.aidouguo.com</a></li>
+  </ul>
+</div>
+<script>
+(function () {
+  /* GitHub Pages 在原（失效）路径下提供 404 页，相对地址会指错，按仓库名定位站点根；
+     绑定自定义域名（根路径部署）时回落到 /。仓库名变了要同步改这里。 */
+  var m = location.pathname.match(/^\/aidouguopage(?:\/|$)/);
+  var root = m ? '/aidouguopage/' : '/';
+  var base = location.protocol + '//' + location.host + root;
+  document.getElementById('hub').href = base;
+  try { location.replace(base + '?from=404'); } catch (e) {}
+})();
+</script>
+</body>
+</html>

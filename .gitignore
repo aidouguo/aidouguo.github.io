@@ -1,0 +1,6 @@
+# 本地探测 / 临时产物，不入库
+.probe/
+temp/
+*.log
+.DS_Store
+Thumbs.db
