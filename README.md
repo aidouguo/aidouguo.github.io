@@ -19,6 +19,9 @@
 两个子页都带「防走丢页地址」块：显示并一键复制**本页自身地址**（取后台发布目标填的「页面地址」；
 页面被搬到其它地址打开时自动改取当前访问地址），同样出现在「保存地址为图片」导出的卡片里，方便把防走丢页本身也存下来。
 
+页面图标（SVG + 64×64 PNG 兜底）以 data 地址内联在每个 HTML 的 `<head>` 里，不请求站点 `/favicon.ico`——GitHub 项目页的该请求会落到用户站根
+`aidouguo.github.io/favicon.ico` 而必然 404。子页图标由两站后台模板（`lostnav_service.py`）带出，聚合首页、`404.html` 手工维护；更换图标时三处同步。
+
 ## 启用 GitHub Pages（一次性）
 
 仓库 **Settings → Pages → Build and deployment → Source: Deploy from a branch → 分支 `main` / 目录 `(root)` → Save**，
