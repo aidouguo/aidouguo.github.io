@@ -2,7 +2,10 @@
 
 抖果短剧（`aidouguo.com`）与抖果游戏（`game.aidouguo.com`）共用的防走丢聚合导航，托管在 GitHub Pages：
 
-**https://aidouguo.github.io/aidouguopage/**
+**https://aidouguo.github.io/**（短剧子页 <https://aidouguo.github.io/drama/>，游戏子页 <https://aidouguo.github.io/game/>）
+
+仓库是 `aidouguo/aidouguo.github.io`（用户站），站点直接挂在账号的根域名下；改名前它是项目站 `aidouguo/aidouguopage`，
+地址多一层 `/aidouguopage/` 前缀，旧地址的兼容见下文「旧地址 `/aidouguopage/`」。
 
 主站 / 游戏站任意一个换域名，访客都能从这个独立托管的页面找回最新地址。
 
@@ -13,7 +16,7 @@
 | `index.html` | 聚合导航首页：短剧 / 游戏两张卡片、「收藏本页地址」、「保存地址为图片」、中 / 英切换。打开时读取 `drama/`、`game/` 子页里内嵌的数据，刷新各站最新地址与备用入口；读不到时显示内置地址 | 手工提交 |
 | `drama/index.html` | 短剧站完整防走丢页 | 短剧后台「防走丢 → 一键发布」自动覆盖 |
 | `game/index.html` | 游戏站完整防走丢页 | 游戏后台「防走丢 → 一键发布」自动覆盖 |
-| `404.html` | 失效深链兜底：自动跳回首页（带 `?from=404`），无 JS 时仍有静态入口 | 手工提交 |
+| `404.html` | 失效深链兜底：子页深链回对应子页（`/drama/** → /drama/`），其余自动跳回首页（带 `?from=404`）；带旧仓库名前缀的地址改写到新地址；无 JS 时仍有静态入口 | 手工提交 |
 | `.nojekyll` | 让 GitHub Pages 原样输出文件，不走 Jekyll | — |
 
 两个子页都带「防走丢页地址」块：显示并一键复制**本页自身地址**（取后台发布目标填的「页面地址」；
@@ -24,30 +27,57 @@
 
 ## 启用 GitHub Pages（一次性）
 
+只有名为 `<用户名>.github.io` 的仓库（用户站）才能占用 `https://aidouguo.github.io/` 根路径；普通仓库只能得到
+`https://aidouguo.github.io/<仓库名>/` 的项目站地址，根路径访问始终 404。
+
 仓库 **Settings → Pages → Build and deployment → Source: Deploy from a branch → 分支 `main` / 目录 `(root)` → Save**，
-约 1～3 分钟后 <https://aidouguo.github.io/aidouguopage/> 可访问。之后每次 `git push` 自动更新（Pages 缓存约 10 分钟）。
+约 1～3 分钟后 <https://aidouguo.github.io/>、<https://aidouguo.github.io/drama/>、<https://aidouguo.github.io/game/> 可访问。
+之后每次 `git push` 自动更新（Pages 缓存约 10 分钟）。
 
 绑定自己的域名：在根目录加一行域名的 `CNAME`，DNS 加 CNAME 指到 `aidouguo.github.io`，再到 Pages 设置里填自定义域名；
-`404.html` 在根路径部署时会自动回落到 `/`。
+`404.html` 在根路径部署时自动按 `/` 作为站点根。
 
 ## 两站后台「防走丢 → 发布目标」配置
 
 | 字段 | 短剧站（`aidouguo.com/#/admin/lostnav`） | 游戏站（后台「防走丢」） |
 | --- | --- | --- |
 | 类型 | GitHub | GitHub |
-| 仓库 | `aidouguo/aidouguopage` | `aidouguo/aidouguopage` |
+| 仓库 | `aidouguo/aidouguo.github.io` | `aidouguo/aidouguo.github.io` |
 | 分支 | `main` | `main` |
 | 文件路径 | `drama/index.html` | `game/index.html` |
-| 页面地址 | `https://aidouguo.github.io/aidouguopage/drama/` | `https://aidouguo.github.io/aidouguopage/game/` |
-| 访问令牌 | GitHub fine-grained PAT：仓库选 `aidouguopage`，权限 **Contents: Read and write**（两站可共用一个） | 同左 |
+| 页面地址 | `https://aidouguo.github.io/drama/` | `https://aidouguo.github.io/game/` |
+| 访问令牌 | GitHub fine-grained PAT：仓库选 `aidouguo.github.io`，权限 **Contents: Read and write**（两站可共用一个） | 同左 |
 
 > **文件路径不要填 `index.html`（根）**，那会覆盖聚合首页。首页里的「完整防走丢页 →」固定指向 `drama/` 与 `game/`。
+
+GitHub 仓库改名（如 `aidouguopage` → `aidouguo.github.io`）后不必手动改这里的仓库与页面地址：两站后台点「一键发布」时，
+后端会先向 GitHub 查询仓库的当前名称，发现与发布目标里填的不一致就自动改写目标（仓库名 + 按 GitHub Pages 规则推导的页面地址：
+项目站 → 用户站去掉 `/<仓库名>/`，用户站 → 项目站补上），再按新地址渲染子页，并把「仓库已更名：旧 → 新；发布页地址已更新为 …」写进发布历史与操作日志。
+令牌是按仓库 ID 授权的 fine-grained PAT，改名后仍然有效，不用重发；若令牌查不到仓库（返回非 200），按未更名处理，不阻断发布。
 
 ## 换域名后的操作
 
 1. 两站后台各自更新「最新地址」条目 → 点「一键发布」。子页与首页展示的地址同时生效，首页文件不用改。
 2. 可选：同步 `index.html` 两张卡片、`404.html` 里的静态兜底地址（搜 `https://aidouguo.com` / `https://game.aidouguo.com`），
    只影响禁用 JavaScript 或子页读取失败时的访客。
+
+## 旧地址 `/aidouguopage/`（项目站时期的地址）
+
+GitHub 对改名的仓库只转发仓库网页与 git 地址，**不转发旧的 Pages 地址**；改名后访问 `https://aidouguo.github.io/aidouguopage/…`
+会落到用户站的 `404.html`，由它改写后再跳转（页面带 `noindex`，不影响搜索引擎）：
+
+| 访问的旧地址 | 跳转到 |
+| --- | --- |
+| `https://aidouguo.github.io/aidouguopage/drama/…` | `https://aidouguo.github.io/drama/` |
+| `https://aidouguo.github.io/aidouguopage/game/…` | `https://aidouguo.github.io/game/` |
+| `https://aidouguo.github.io/aidouguopage/…`（其余） | `https://aidouguo.github.io/?from=404` |
+
+`404.html` 不写死站点根：不带旧前缀的失效地址一律按根路径部署处理；带旧前缀的先探测 `/aidouguopage/` 是否仍是站点根
+（项目站还在就留在 `/aidouguopage/` 内跳转），再决定改写到 `/` 还是留在旧路径。同一标签页自动跳回首页后仍是 404 时不再重复跳
+（sessionStorage 标记，首页加载时清除），避免循环；跳转始终保留卡片上的静态入口。
+
+两站的子页文件（`drama/index.html`、`game/index.html`）由各站后台生成：改名后在两站后台各点一次「一键发布」，
+子页里内嵌的「防走丢页地址」就会按新地址重新生成（页面运行时显示的本来就是当前访问地址，不重新发布也不影响使用）。
 
 ## 实现说明
 

@@ -121,7 +121,7 @@ justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
   <section class="notice" id="notice">
     <div class="notice-main">
       <strong id="noticeText" data-i18n="bookmark">收藏本页地址，任一站点换域名时都能从这里找回。</strong>
-      <span class="notice-url" id="pageUrl">https://aidouguo.github.io/aidouguopage/</span>
+      <span class="notice-url" id="pageUrl">https://aidouguo.github.io/</span>
     </div>
     <button type="button" class="ghost" id="copyPageBtn" data-i18n="copy">复制</button>
   </section>
@@ -437,13 +437,16 @@ $('#saveBtn').addEventListener('click', saveImage);
 
 /* ---------- 页面地址 ---------- */
 function pageUrl() {
-  if (/^https?:$/.test(location.protocol)) return location.href.split(/[?#]/)[0];
+  /* 取当前访问地址（去掉参数 / 锚点，/index.html 规范成目录地址）；本地直接打开文件时用页面里的静态地址 */
+  if (/^https?:$/.test(location.protocol)) return location.href.split(/[?#]/)[0].replace(/index\.html$/, '');
   return $('#pageUrl').textContent.trim();
 }
 
 /* ---------- 启动 ---------- */
 (function init() {
   var saved = null;
+  /* 404 页自动跳回首页时留下的防循环标记，到了首页就清掉，不影响本标签页之后的失效链接跳转 */
+  try { sessionStorage.removeItem('dg404'); } catch (e) {}
   try { saved = localStorage.getItem('dglang'); } catch (e) {}
   applyLang(saved || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'));
   var url = pageUrl();

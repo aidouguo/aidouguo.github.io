@@ -34,23 +34,91 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <body>
 <div class="card">
   <h1>地址已更新 / This page has moved</h1>
-  <p>你访问的页面已不存在，正在带你回到「永不失联」导航页；没有自动跳转时请点下方按钮。<br>
-     Redirecting to the navigation page — if nothing happens, use the button below.</p>
-  <a class="primary" id="hub" href="https://aidouguo.github.io/aidouguopage/">→ 永不失联导航页</a>
+  <!-- 文案由脚本按跳转目标改写（回首页 / 回短剧子页 / 回游戏子页 / 不自动跳） -->
+  <p><span id="msgZh">你访问的页面已不存在，正在带你回到「永不失联」导航页；没有自动跳转时请点下方按钮。</span><br>
+     <span id="msgEn">Redirecting to the navigation page — if nothing happens, use the button below.</span></p>
+  <a class="primary" id="hub" href="https://aidouguo.github.io/">→ 永不失联导航页</a>
+  <!-- 静态地址写的是现行形态（用户站根路径）；脚本运行时会按实际站点根改写 -->
   <ul>
     <li><b>短剧</b><a href="https://aidouguo.com" target="_blank" rel="noopener">https://aidouguo.com</a></li>
     <li><b>游戏</b><a href="https://game.aidouguo.com" target="_blank" rel="noopener">https://game.aidouguo.com</a></li>
+    <li><b>短剧页</b><a data-sub="drama" href="https://aidouguo.github.io/drama/" target="_blank" rel="noopener">抖果短剧 · 完整防走丢页</a></li>
+    <li><b>游戏页</b><a data-sub="game" href="https://aidouguo.github.io/game/" target="_blank" rel="noopener">抖果游戏 · 完整防走丢页</a></li>
   </ul>
 </div>
 <script>
 (function () {
-  /* GitHub Pages 在原（失效）路径下提供 404 页，相对地址会指错，按仓库名定位站点根；
-     绑定自定义域名（根路径部署）时回落到 /。仓库名变了要同步改这里。 */
-  var m = location.pathname.match(/^\/aidouguopage(?:\/|$)/);
-  var root = m ? '/aidouguopage/' : '/';
-  var base = location.protocol + '//' + location.host + root;
-  document.getElementById('hub').href = base;
-  try { location.replace(base + '?from=404'); } catch (e) {}
+  /* GitHub Pages 在原（失效）路径下提供 404 页，页面里的相对地址会指错，这里先定位「站点根」再拼跳转地址。
+     同一份 404 页要兼容三种部署：
+       ① 用户站（根路径部署）   https://<用户>.github.io/…          ← 现行形态（仓库 aidouguo/aidouguo.github.io）
+       ② 项目站                 https://<用户>.github.io/<仓库>/…    ← 改名前的旧形态（仓库 aidouguo/aidouguopage）
+       ③ 自定义域名（根路径部署）
+     仓库由项目站改名为用户站后，GitHub 不会把旧的 https://<用户>.github.io/aidouguopage/… 转到新地址，
+     而是落到用户站的这张 404 页，所以带旧仓库名前缀的收藏链接在这里改写：
+       /aidouguopage/drama/** → /drama/     /aidouguopage/game/** → /game/     /aidouguopage/** → /
+     其它失效地址：子页深链直接回对应子页（/drama/** → /drama/），其余回首页并带 ?from=404。
+     再改仓库名时同步改 LEGACY（大小写不敏感）。 */
+  var LEGACY = '/aidouguopage';
+  var GUARD = 'dg404';   // sessionStorage 标记：本标签页已自动跳过一次首页仍落到 404，就不再跳（防循环）；首页加载时清除
+  var NAMES = {drama: {btn: '短剧页', name: '抖果短剧', en: 'Drama'}, game: {btn: '游戏页', name: '抖果游戏', en: 'Games'}};
+  var msgZh = document.getElementById('msgZh'), msgEn = document.getElementById('msgEn');
+  var hub = document.getElementById('hub');
+  if (!/^https?:$/.test(location.protocol)) return;   // 本地直接打开文件等场景：只保留静态入口
+
+  var origin = location.protocol + '//' + location.host;
+  var path = location.pathname || '/';
+  var m = path.match(/^\/aidouguopage(?:\/|$)/i);
+  var first = path.slice(m ? m[0].length : 1).split('/')[0].toLowerCase();
+  var sub = Object.prototype.hasOwnProperty.call(NAMES, first) ? first : '';
+  var norm = function (p) { return String(p || '').replace(/^\/+|\/+$/g, ''); };   // '/' → ''，'/drama/' → 'drama'
+  var guarded = false;
+  try { guarded = sessionStorage.getItem(GUARD) === '1'; } catch (e) {}
+
+  function say(zh, en) { msgZh.textContent = zh; msgEn.textContent = en; }
+  /* 按站点根（以 / 结尾）改写卡片上的入口地址 */
+  function links(root) {
+    hub.href = origin + root;
+    Object.keys(NAMES).forEach(function (k) {
+      var a = document.querySelector('[data-sub="' + k + '"]');
+      if (a) a.href = origin + root + k + '/';
+    });
+  }
+  function go(url, toHome) {
+    if (toHome) { try { sessionStorage.setItem(GUARD, '1'); } catch (e) {} }   // 只在跳回首页时打标记（首页加载后会清除）
+    location.replace(url);
+  }
+  /* 不自动跳：保留静态卡片。已经在站点根却仍是 404，说明这个根下没有首页，按钮改指另一种形态的根 */
+  function stay(root) {
+    say('没有自动跳转，请点下方按钮回到「永不失联」导航页。',
+        'No automatic redirect — use the button below to open the navigation page.');
+    if (!sub) hub.href = origin + (root === '/' ? LEGACY + '/' : '/');
+  }
+  function resolve(root) {
+    links(root);
+    if (norm(path) === norm(root + (sub ? sub + '/' : ''))) return stay(root);   // 已经在目标地址上（目标页自身缺失）
+    if (!sub && guarded) return stay(root);
+    if (sub) {
+      say('你访问的地址已变更，正在带你回到「' + NAMES[sub].name + '」完整防走丢页；没有自动跳转时请点下方「' + NAMES[sub].btn + '」。',
+          'This address has changed — redirecting to the full ' + NAMES[sub].en +
+          ' lost-nav page; if nothing happens, use the link below.');
+    }
+    go(origin + root + (sub ? sub + '/' : '?from=404'), !sub);
+  }
+
+  if (!m) return resolve('/');   // 不带旧仓库名：只可能是根路径部署（项目站只接管 /<仓库名>/ 以下），站点根就是 /
+  /* 带旧仓库名前缀：要分清「项目站还在」还是「已改名为用户站」，探测旧站点根是否仍然存在：
+       200 = 项目站还在，站点根 /aidouguopage/；404 = 已是用户站，站点根 /。
+     探测失败 / 超时按现行形态（用户站）处理；就算跳错，也会因「已在目标地址」的判定停下，不会循环。 */
+  var done = false;
+  function once(root) { if (done) return; done = true; resolve(root); }
+  if (typeof fetch !== 'function') return once('/');
+  var timer = setTimeout(function () { once('/'); }, 2500);
+  fetch(origin + LEGACY + '/', {cache: 'no-store'}).then(function (r) {
+    clearTimeout(timer);
+    var final = '';
+    try { final = new URL(r.url).pathname; } catch (e) {}
+    once(r.ok && (!final || /^\/aidouguopage(?:\/|$)/i.test(final)) ? LEGACY + '/' : '/');
+  }, function () { clearTimeout(timer); once('/'); });
 })();
 </script>
 </body>
