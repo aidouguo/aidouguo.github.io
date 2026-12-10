@@ -32,6 +32,15 @@ padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.18)}
 .ln-primary-value{flex:1;min-width:0;font-size:15px;font-weight:700;overflow:hidden;
 text-overflow:ellipsis;white-space:nowrap}
 .ln-primary-arrow{flex:none;font-size:16px}
+.ln-self{margin:12px 20px 0;padding:12px 14px;border:1px solid rgba(255,106,61,.28);border-radius:12px;
+background:rgba(255,106,61,.08)}
+.ln-self[hidden]{display:none}
+.ln-self-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.ln-self-label{font-size:12px;color:var(--muted)}
+.ln-self-url{display:block;font-size:15px;font-weight:700;line-height:1.5;color:var(--text);text-decoration:none;
+text-decoration:underline;text-decoration-color:rgba(255,106,61,.4);text-underline-offset:3px;overflow-wrap:anywhere}
+.ln-self-url:hover{color:var(--accent)}
+.ln-self .ln-copy{min-height:32px;padding:7px 14px;font-size:13px}
 .ln-rows{padding:10px 20px 4px}
 .ln-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
 .ln-row:last-child{border-bottom:0}
@@ -54,6 +63,7 @@ padding:9px 14px;border-radius:999px;cursor:pointer;text-decoration:none}
 font-size:12.5px;line-height:1.6;color:var(--muted)}
 .ln-foot{padding:16px 20px 20px;font-size:12px;color:var(--muted);text-align:center}
 @media (max-width:420px){.ln-label{width:72px}.ln-title{font-size:19px}}
+@media (max-width:360px){.ln-self{padding:12px}}
 </style>
 </head>
 <body>
@@ -63,12 +73,45 @@ font-size:12.5px;line-height:1.6;color:var(--muted)}
     <button type="button" class="ln-save" onclick="saveImage()">保存地址为图片</button>
   </div>
   <a class="ln-primary" href="https://game.aidouguo.com" target="_blank" rel="noopener"><span class="ln-primary-label">最新地址</span><span class="ln-primary-value">https://game.aidouguo.com</span><span class="ln-primary-arrow">→</span></a>
+  <div class="ln-self" id="lnSelf"><div class="ln-self-top"><span class="ln-self-label">防走丢页地址</span><button type="button" class="ln-copy" id="lnSelfCopy" data-copy="https://aidouguo.github.io/aidouguopage/game/">复制</button></div><a class="ln-self-url" id="lnSelfUrl" href="https://aidouguo.github.io/aidouguopage/game/" target="_blank" rel="noopener">https:/<wbr>/<wbr>aidouguo.github.io/<wbr>aidouguopage/<wbr>game/<wbr></a></div>
+  
   
   <div class="ln-notice">请收藏本页地址。域名更换时，从本页或任一备用入口都能找回最新地址。</div>
   <div class="ln-foot">抖果游戏 · 更新于 2026-11-24 05:44</div>
 </div>
 <script>
-var DATA = {"brand": "抖果游戏", "title": "永不失联 · 收藏保存地址", "entries": [{"label": "最新地址", "value": "https://game.aidouguo.com", "url": "https://game.aidouguo.com", "primary": true}], "updated_text": "2026-11-24 05:44", "lang": "zh"};
+var DATA = {"brand": "抖果游戏", "title": "永不失联 · 收藏保存地址", "entries": [{"label": "最新地址", "value": "https://game.aidouguo.com", "url": "https://game.aidouguo.com", "primary": true}], "updated_text": "2026-11-24 05:44", "lang": "zh", "self_url": "https://aidouguo.github.io/aidouguopage/game/", "self_label": "防走丢页地址"};
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+  });
+}
+/* 本页（防走丢页）地址：线上以当前访问地址为准（镜像 / 自定义域名下收藏到的是当下可用的地址），
+   预览（about:blank）等非 http 环境回退到发布目标登记的发布页地址；两者都没有时整块保持隐藏。
+   地址里每个 / 后插 <wbr>，窄屏优先在斜杠处换行 */
+function currentUrl() {
+  if (!/^https?:$/.test(location.protocol)) return '';
+  var href = location.href.split(/[?#]/)[0];
+  if (/\/index\.html$/.test(href)) href = href.slice(0, href.lastIndexOf('/'));
+  return href;
+}
+function showSelf(url) {
+  var box = document.getElementById('lnSelf');
+  if (!box) return;
+  url = String(url || '').replace(/^\s+|\s+$/g, '');
+  if (!url) { box.hidden = true; return; }
+  var a = document.getElementById('lnSelfUrl'), parts = url.split('/');
+  while (a.firstChild) a.removeChild(a.firstChild);
+  for (var i = 0; i < parts.length; i++) {
+    a.appendChild(document.createTextNode(parts[i] + (i < parts.length - 1 ? '/' : '')));
+    if (i < parts.length - 1) a.appendChild(document.createElement('wbr'));
+  }
+  a.href = url;
+  document.getElementById('lnSelfCopy').setAttribute('data-copy', url);
+  DATA.self_url = url;
+  box.hidden = false;
+}
+showSelf(currentUrl() || DATA.self_url);
 function copyText(text, btn) {
   var done = function () {
     if (!btn) return;
@@ -100,26 +143,49 @@ function cardMarkup() {
   h += '<div style="box-sizing:border-box;width:640px;background:#1f1c25;border-radius:18px;padding:26px 24px;';
   h += 'font-family:-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif;color:#f5f3f7">';
   h += '<div style="font-size:24px;font-weight:800;background:linear-gradient(135deg,#ff8a3d,#ff6a3d 45%,#f0315a);';
-  h += '-webkit-background-clip:text;background-clip:text;color:transparent">' + DATA.title + '</div>';
-  h += '<div style="margin-top:6px;font-size:14px;color:#a29daa">' + DATA.brand + '</div>';
+  h += '-webkit-background-clip:text;background-clip:text;color:transparent">' + esc(DATA.title) + '</div>';
+  h += '<div style="margin-top:6px;font-size:14px;color:#a29daa">' + esc(DATA.brand) + '</div>';
+  /* 顺序与页面一致：主推按钮 → 本页地址 → 其余条目；DATA 来自后台配置，拼 innerHTML 前一律转义 */
   for (var i = 0; i < e.length; i++) {
-    var it = e[i];
-    if (it.primary) {
-      h += '<div style="margin-top:16px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#ff8a3d,#ff6a3d 45%,#f0315a);color:#fff;display:flex;align-items:center;gap:10px">';
-      h += '<span style="font-size:13px;font-weight:700;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:999px">' + it.label + '</span>';
-      h += '<span style="font-size:15px;font-weight:700">' + it.value + '</span></div>';
-    } else {
-      h += '<div style="margin-top:12px;padding-bottom:10px;border-bottom:1px dashed #2c2833;display:flex;align-items:flex-start;gap:10px">';
-      h += '<span style="flex:none;width:92px;font-size:13px;font-weight:600;color:#ff6a3d">' + it.label + '</span>';
-      h += '<span style="flex:1;font-size:14px;word-break:break-all">' + it.value + '</span></div>';
-    }
+    if (e[i].primary) h += primaryMarkup(e[i]);
   }
-  h += '<div style="margin-top:16px;font-size:12px;color:#a29daa;text-align:center">' + DATA.brand + ' · 更新于 ' + DATA.updated_text + '</div>';
+  h += selfMarkup();
+  for (var j = 0; j < e.length; j++) {
+    if (!e[j].primary) h += rowMarkup(e[j]);
+  }
+  h += '<div style="margin-top:16px;font-size:12px;color:#a29daa;text-align:center">' + esc(DATA.brand) + ' · 更新于 ' + esc(DATA.updated_text) + '</div>';
   h += '</div>';
   return h;
 }
+function primaryMarkup(it) {
+  return '<div style="margin-top:16px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#ff8a3d,#ff6a3d 45%,#f0315a);color:#fff;display:flex;align-items:center;gap:10px">'
+    + '<span style="font-size:13px;font-weight:700;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:999px">' + esc(it.label) + '</span>'
+    + '<span style="font-size:15px;font-weight:700">' + esc(it.value) + '</span></div>';
+}
+function rowMarkup(it) {
+  return '<div style="margin-top:12px;padding-bottom:10px;border-bottom:1px dashed #2c2833;display:flex;align-items:flex-start;gap:10px">'
+    + '<span style="flex:none;width:92px;font-size:13px;font-weight:600;color:#ff6a3d">' + esc(it.label) + '</span>'
+    + '<span style="flex:1;font-size:14px;word-break:break-all">' + esc(it.value) + '</span></div>';
+}
+function selfMarkup() {
+  if (!DATA.self_url) return '';
+  return '<div style="margin-top:16px;padding:12px 14px;border:1px solid rgba(255,106,61,.28);border-radius:12px;background:rgba(255,106,61,.08)">'
+    + '<div style="font-size:12px;color:#a29daa;margin-bottom:6px">' + esc(DATA.self_label) + '</div>'
+    + '<div style="font-size:15px;font-weight:700;line-height:1.5;overflow-wrap:anywhere">'
+    /* 导出的卡片是按 XHTML 解析的 SVG：空元素必须自闭合，未闭合的 <wbr> 会让整张 SVG 解析失败
+       （图片 onerror → 退回复制、没有下载）；卡片固定 640px 宽，地址单行放得下，这里不插 <wbr> */
+    + esc(DATA.self_url) + '</div></div>';
+}
 function saveImage() {
-  function bail() { fallbackCopy(DATA.entries.map(function (x) { return x.label + ': ' + x.value; }).join('\n')); }
+  function bail() {
+    var lines = DATA.entries.map(function (x) { return x.label + ': ' + x.value; });
+    if (DATA.self_url) {
+      var at = 0;
+      for (var i = 0; i < DATA.entries.length; i++) { if (DATA.entries[i].primary) { at = i + 1; break; } }
+      lines.splice(at, 0, DATA.self_label + ': ' + DATA.self_url);
+    }
+    fallbackCopy(lines.join('\n'));
+  }
   try {
     var W = 640, PAD = 16, probe = document.createElement('div');
     probe.style.cssText = 'position:fixed;left:-9999px;top:0';

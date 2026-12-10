@@ -16,6 +16,9 @@
 | `404.html` | 失效深链兜底：自动跳回首页（带 `?from=404`），无 JS 时仍有静态入口 | 手工提交 |
 | `.nojekyll` | 让 GitHub Pages 原样输出文件，不走 Jekyll | — |
 
+两个子页都带「防走丢页地址」块：显示并一键复制**本页自身地址**（取后台发布目标填的「页面地址」；
+页面被搬到其它地址打开时自动改取当前访问地址），同样出现在「保存地址为图片」导出的卡片里，方便把防走丢页本身也存下来。
+
 ## 启用 GitHub Pages（一次性）
 
 仓库 **Settings → Pages → Build and deployment → Source: Deploy from a branch → 分支 `main` / 目录 `(root)` → Save**，
