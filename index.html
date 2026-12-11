@@ -344,7 +344,11 @@ function parsePage(text) {
 function enhance(slug) {
   if (typeof fetch !== 'function') { setState(slug, 'built'); return; }
   setState(slug, 'pending');
-  fetch(SITES[slug].page, {cache: 'no-cache'}).then(function (r) {
+  /* GitHub Pages 子页带 Cache-Control: max-age=600。no-cache 在缓存仍新鲜时可直接复用旧响应，
+     因此同时用 no-store 禁止浏览器缓存，并给每次加载生成不同 URL，避开 CDN 中已有的子页缓存。 */
+  var page = SITES[slug].page;
+  var url = page + (page.indexOf('?') < 0 ? '?' : '&') + '_=' + Date.now();
+  fetch(url, {cache: 'no-store'}).then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.text();
   }).then(function (text) {
