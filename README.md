@@ -9,6 +9,16 @@
 
 主站 / 游戏站任意一个换域名，访客都能从这个独立托管的页面找回最新地址。
 
+## 备用域名（同一台服务器，独立站点块 + 独立证书）
+
+| 站点 | 主域名 | 备用域名 | 服务器配置 |
+| --- | --- | --- | --- |
+| 短剧 | `aidouguo.com` | `aidouguo.abrdns.com` | `app.env` 的 `SITE_ADDRESS_ALIAS` → 发布脚本生成 `shared/caddy-sites/main-alias.caddy` |
+| 游戏 | `game.aidouguo.com` | `game.aidouguo.abrdns.com` | `game.env` 的 `GAME_SITE_ALIAS` → 发布脚本在 `game.caddy` 追加同名站点块 |
+
+备用域名直接复用主站路由（不是跳转），证书各自签发与续期；主域名不可达（被墙 / 解析故障）时用它访问。
+本页的静态兜底（`index.html` 两张卡片、`404.html`、`SITES.*.fallback`）与两站后台的「备用地址」条目都登记了备用域名，换域名时四处同步。
+
 ## 目录结构
 
 | 路径 | 作用 | 谁维护 |

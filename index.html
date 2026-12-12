@@ -140,7 +140,7 @@ justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
       <a class="primary" href="https://aidouguo.com" target="_blank" rel="noopener">
         <span class="primary-label">最新地址</span><span class="primary-value">https://aidouguo.com</span><span class="primary-arrow" aria-hidden="true">→</span>
       </a>
-      <div class="sec" data-sec="entries" hidden><div class="sec-title" data-i18n="entries">其他入口</div><div class="chips"></div></div>
+      <div class="sec" data-sec="entries"><div class="sec-title" data-i18n="entries">其他入口</div><div class="chips"><a class="chip" href="https://aidouguo.abrdns.com" target="_blank" rel="noopener" title="https://aidouguo.abrdns.com"><span class="chip-label">备用地址</span><span class="chip-value">https://aidouguo.abrdns.com</span></a></div></div>
       <div class="sec" data-sec="navs" hidden><div class="sec-title" data-i18n="navs">备用导航入口</div><div class="chips"></div></div>
       <div class="site-foot">
         <span class="site-meta" data-meta="updated" hidden></span>
@@ -163,7 +163,7 @@ justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
       <a class="primary" href="https://game.aidouguo.com" target="_blank" rel="noopener">
         <span class="primary-label">最新地址</span><span class="primary-value">https://game.aidouguo.com</span><span class="primary-arrow" aria-hidden="true">→</span>
       </a>
-      <div class="sec" data-sec="entries" hidden><div class="sec-title" data-i18n="entries">其他入口</div><div class="chips"></div></div>
+      <div class="sec" data-sec="entries"><div class="sec-title" data-i18n="entries">其他入口</div><div class="chips"><a class="chip" href="https://game.aidouguo.abrdns.com" target="_blank" rel="noopener" title="https://game.aidouguo.abrdns.com"><span class="chip-label">备用地址</span><span class="chip-value">https://game.aidouguo.abrdns.com</span></a></div></div>
       <div class="sec" data-sec="navs" hidden><div class="sec-title" data-i18n="navs">备用导航入口</div><div class="chips"></div></div>
       <div class="site-foot">
         <span class="site-meta" data-meta="updated" hidden></span>
@@ -198,12 +198,15 @@ var I18N = {
        docTitle: 'Douguo · Never Lost (Drama & Games)', langBtn: '中文', imgTitle: 'Douguo · Never lose us', imgSub: 'Latest addresses for Drama & Games',
        imgNav: 'Navigation page', imgUpdated: 'Updated'}
 };
-/* 站点登记：page = 子页（由各站后台「防走丢 → 一键发布」覆盖），fallback = 无 JS / 子页读取失败时的内置地址 */
+/* 站点登记：page = 子页（由各站后台「防走丢 → 一键发布」覆盖），fallback = 无 JS / 子页读取失败时的内置地址
+   （备用地址与各站 Caddy 的 SITE_ADDRESS_ALIAS / GAME_SITE_ALIAS 独立站点块对应，改域名时三处同步） */
 var SITES = {
   drama: {page: 'drama/index.html', brand: '抖果短剧',
-          fallback: {brand: '抖果短剧', entries: [{label: '最新地址', value: 'https://aidouguo.com', url: 'https://aidouguo.com', primary: true}], navs: [], updated_text: ''}},
+          fallback: {brand: '抖果短剧', entries: [{label: '最新地址', value: 'https://aidouguo.com', url: 'https://aidouguo.com', primary: true},
+                                                 {label: '备用地址', value: 'https://aidouguo.abrdns.com', url: 'https://aidouguo.abrdns.com'}], navs: [], updated_text: ''}},
   game:  {page: 'game/index.html', brand: '抖果游戏',
-          fallback: {brand: '抖果游戏', entries: [{label: '最新地址', value: 'https://game.aidouguo.com', url: 'https://game.aidouguo.com', primary: true}], navs: [], updated_text: ''}}
+          fallback: {brand: '抖果游戏', entries: [{label: '最新地址', value: 'https://game.aidouguo.com', url: 'https://game.aidouguo.com', primary: true},
+                                                 {label: '备用地址', value: 'https://game.aidouguo.abrdns.com', url: 'https://game.aidouguo.abrdns.com'}], navs: [], updated_text: ''}}
 };
 var LANG = 'zh';
 var words = I18N[LANG];
