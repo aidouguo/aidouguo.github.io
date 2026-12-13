@@ -51,11 +51,12 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </div>
 <script>
 (function () {
-  /* GitHub Pages 在原（失效）路径下提供 404 页，页面里的相对地址会指错，这里先定位「站点根」再拼跳转地址。
-     同一份 404 页要兼容三种部署：
+  /* GitHub / GitLab Pages 在原（失效）路径下提供 404 页，页面里的相对地址会指错，这里先定位「站点根」再拼跳转地址。
+     同一份 404 页要兼容四种部署：
        ① 用户站（根路径部署）   https://<用户>.github.io/…          ← 现行形态（仓库 aidouguo/aidouguo.github.io）
        ② 项目站                 https://<用户>.github.io/<仓库>/…    ← 改名前的旧形态（仓库 aidouguo/aidouguopage）
        ③ 自定义域名（根路径部署）
+       ④ GitLab 项目站          https://<ns>.gitlab.io/<项目>/…      ← gitlab.com/aidouguolab/aidouguo 镜像站
      仓库由项目站改名为用户站后，GitHub 不会把旧的 https://<用户>.github.io/aidouguopage/… 转到新地址，
      而是落到用户站的这张 404 页，所以带旧仓库名前缀的收藏链接在这里改写：
        /aidouguopage/drama/** → /drama/     /aidouguopage/game/** → /game/     /aidouguopage/** → /
@@ -70,8 +71,15 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
   var origin = location.protocol + '//' + location.host;
   var path = location.pathname || '/';
+  /* 站点根（以 / 结尾）：默认根路径部署；GitLab 项目站固定挂在 /<项目名>/ 之下，
+     失效深链的第一段就是项目名（drama / game 除外——那是站点自身的子页，说明是根路径形态）。 */
+  var base = '/';
   var m = path.match(/^\/aidouguopage(?:\/|$)/i);
-  var first = path.slice(m ? m[0].length : 1).split('/')[0].toLowerCase();
+  if (!m && /(^|\.)gitlab\.io$/i.test(location.hostname)) {
+    var seg0 = (path.split('/')[1] || '').toLowerCase();
+    if (seg0 && !Object.prototype.hasOwnProperty.call(NAMES, seg0)) base = '/' + seg0 + '/';
+  }
+  var first = path.slice(m ? m[0].length : base.length).split('/')[0].toLowerCase();
   var sub = Object.prototype.hasOwnProperty.call(NAMES, first) ? first : '';
   var norm = function (p) { return String(p || '').replace(/^\/+|\/+$/g, ''); };   // '/' → ''，'/drama/' → 'drama'
   var guarded = false;
@@ -94,7 +102,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   function stay(root) {
     say('没有自动跳转，请点下方按钮回到「永不失联」导航页。',
         'No automatic redirect — use the button below to open the navigation page.');
-    if (!sub) hub.href = origin + (root === '/' ? LEGACY + '/' : '/');
+    if (!sub) hub.href = origin + (root === '/' ? LEGACY + '/' : root);
   }
   function resolve(root) {
     links(root);
@@ -108,7 +116,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     go(origin + root + (sub ? sub + '/' : '?from=404'), !sub);
   }
 
-  if (!m) return resolve('/');   // 不带旧仓库名：只可能是根路径部署（项目站只接管 /<仓库名>/ 以下），站点根就是 /
+  if (!m) return resolve(base);   // 不带旧仓库名：GitHub 项目站只接管 /<仓库名>/ 以下、自定义域名与 GitHub 用户站是根路径，
   /* 带旧仓库名前缀：要分清「项目站还在」还是「已改名为用户站」，探测旧站点根是否仍然存在：
        200 = 项目站还在，站点根 /aidouguopage/；404 = 已是用户站，站点根 /。
      探测失败 / 超时按现行形态（用户站）处理；就算跳错，也会因「已在目标地址」的判定停下，不会循环。 */
