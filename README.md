@@ -20,7 +20,11 @@
 本页的静态兜底（`index.html` 两张卡片、`404.html`、`SITES.*.fallback`）与两站后台的「备用地址」条目都登记了备用域名。
 换域名时在两站后台改好条目，再到短剧站后台「防走丢 → 一键发布到两站 + 聚合页」：两站静态页与聚合首页 / 404 页同步更新，本仓库文件不用手改；
 仓库里登记的备用域名只是各站后台还没发布过时的初始兜底。
+## 发布页镜像（Cloudflare Workers 静态快照）
 
+**https://aidouguo-github-io.aidouguolab.workers.dev/**（子路径 `/drama/`、`/game/` 同构）是本页的只读静态快照镜像（Workers Static Assets）：主站与 GitHub Pages 都不可达时仍可访问。镜像内容随后端发布**间接**更新——它快照的是 GitHub Pages 的内容，本仓库 push 后何时刷新取决于该镜像工程自己的 GitHub 部署管线。
+
+镜像地址登记在两站部署配置 `LOSTNAV_MIRROR_URLS`（`app.env` / `game.env`）：两站防走丢页 / 聚合首页 / 404 会把它作为「发布页镜像」条目自动带上（与备用域名同机制，改环境变量即生效，无需后台录入）；本页 `index.html` 通知区的镜像行是仓库内的初始兜底。
 ## 目录结构
 
 | 路径 | 作用 | 谁维护 |
