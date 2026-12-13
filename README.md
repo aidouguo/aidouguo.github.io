@@ -7,7 +7,7 @@
 仓库是 `aidouguo/aidouguo.github.io`（用户站），站点直接挂在账号的根域名下；改名前它是项目站 `aidouguo/aidouguopage`，
 地址多一层 `/aidouguopage/` 前缀，旧地址的兼容见下文「旧地址 `/aidouguopage/`」。
 
-主站 / 游戏站任意一个换域名，访客都能从这个独立托管的页面找回最新地址。
+短剧站 / 游戏站任意一个换域名，访客都能从这个独立托管的页面找回最新地址。
 
 ## 备用域名（同一台服务器，独立站点块 + 独立证书）
 
@@ -16,7 +16,7 @@
 | 短剧 | `aidouguo.com` | `aidouguo.abrdns.com` | `app.env` 的 `SITE_ADDRESS_ALIAS` → 发布脚本生成 `shared/caddy-sites/main-alias.caddy` |
 | 游戏 | `game.aidouguo.com` | `game.aidouguo.abrdns.com` | `game.env` 的 `GAME_SITE_ALIAS` → 发布脚本在 `game.caddy` 追加同名站点块 |
 
-备用域名直接复用主站路由（不是跳转），证书各自签发与续期；主域名不可达（被墙 / 解析故障）时用它访问。
+备用域名直接复用正式站点的路由（不是跳转），证书各自签发与续期；主域名不可达（被墙 / 解析故障）时用它访问。
 本页的静态兜底（`index.html` 两张卡片、`404.html`、`SITES.*.fallback`）与两站后台的「备用地址」条目都登记了备用域名。
 换域名时在两站后台改好条目，再到短剧站后台「防走丢 → 一键发布到两站 + 聚合页」：两站静态页与聚合首页 / 404 页同步更新，本仓库文件不用手改；
 仓库里登记的备用域名只是各站后台还没发布过时的初始兜底。
