@@ -40,11 +40,16 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <a class="primary" id="hub" href="https://aidouguo.github.io/">→ 永不失联导航页</a>
   <!-- 静态地址写的是现行形态（用户站根路径）；脚本运行时会按实际站点根改写 -->
   <ul>
+    <!-- 两站地址槽位：由抖果短剧管理后台「防走丢 → 一键发布到两站 + 聚合页」经 GitHub 接口自动改写，请勿手改 BEGIN / END 标记 -->
+    <!--__DG_LOSTNAV_HUB_DRAMA_BEGIN__-->
     <li><b>短剧</b><a href="https://aidouguo.com" target="_blank" rel="noopener">https://aidouguo.com</a></li>
-    <li><b>游戏</b><a href="https://game.aidouguo.com" target="_blank" rel="noopener">https://game.aidouguo.com</a></li>
-    <!-- 备用地址：各站 Caddy 的独立站点块（SITE_ADDRESS_ALIAS / GAME_SITE_ALIAS），主域名不可达时使用 -->
     <li><b>短剧备用</b><a href="https://aidouguo.abrdns.com" target="_blank" rel="noopener">https://aidouguo.abrdns.com</a></li>
+    <!--__DG_LOSTNAV_HUB_DRAMA_END__-->
+    <!--__DG_LOSTNAV_HUB_GAME_BEGIN__-->
+    <li><b>游戏</b><a href="https://game.aidouguo.com" target="_blank" rel="noopener">https://game.aidouguo.com</a></li>
     <li><b>游戏备用</b><a href="https://game.aidouguo.abrdns.com" target="_blank" rel="noopener">https://game.aidouguo.abrdns.com</a></li>
+    <!--__DG_LOSTNAV_HUB_GAME_END__-->
+    <!-- 完整防走丢子页（由各站后台「防走丢 → 一键发布」覆盖） -->
     <li><b>短剧页</b><a data-sub="drama" href="https://aidouguo.github.io/drama/" target="_blank" rel="noopener">抖果短剧 · 完整防走丢页</a></li>
     <li><b>游戏页</b><a data-sub="game" href="https://aidouguo.github.io/game/" target="_blank" rel="noopener">抖果游戏 · 完整防走丢页</a></li>
   </ul>

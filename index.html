@@ -186,14 +186,14 @@ var I18N = {
        bookmark: '收藏本页地址，任一站点换域名时都能从这里找回。', dramaTag: '短剧 · 高清剧集', gameTag: '游戏 · 即点即玩',
        entries: '其他入口', navs: '备用导航入口', full: '完整防走丢页 →', updated: '更新于',
        stateSyncing: '同步中', stateOk: '已同步', stateBuilt: '内置地址',
-       stateBuiltTip: '暂时读不到该站的防走丢页，先显示内置地址', from404: '你访问的旧地址已失效，下面都是最新入口。',
+       stateBuiltTip: '暂时读不到该站的防走丢页，先显示内置地址', stateHubTip: '暂时读不到该站的防走丢页，先显示两站后台最近一次发布的地址', from404: '你访问的旧地址已失效，下面都是最新入口。',
        docTitle: '抖果 · 永不失联（短剧 / 游戏）', langBtn: 'EN', imgTitle: '抖果 · 永不失联', imgSub: '短剧 / 游戏 双站最新地址',
        imgNav: '导航页', imgUpdated: '更新于'},
   en: {title: 'Never lose us', subtitle: 'Douguo Drama · Douguo Games', save: 'Save as image', copy: 'Copy', copied: 'Copied',
        bookmark: 'Bookmark this page — whenever a domain changes, find the latest address here.', dramaTag: 'Drama · HD series', gameTag: 'Games · Play instantly',
        entries: 'More entrances', navs: 'Backup entrances', full: 'Full lost-nav page →', updated: 'Updated',
        stateSyncing: 'Syncing', stateOk: 'Synced', stateBuilt: 'Built-in',
-       stateBuiltTip: 'Could not read this site\'s lost-nav page; showing built-in address',
+       stateBuiltTip: 'Could not read this site\'s lost-nav page; showing built-in address', stateHubTip: 'Could not read this site\'s lost-nav page; showing the addresses last published from the admin console',
        from404: 'That old link no longer works — everything below is current.',
        docTitle: 'Douguo · Never Lost (Drama & Games)', langBtn: '中文', imgTitle: 'Douguo · Never lose us', imgSub: 'Latest addresses for Drama & Games',
        imgNav: 'Navigation page', imgUpdated: 'Updated'}
@@ -208,6 +208,10 @@ var SITES = {
           fallback: {brand: '抖果游戏', entries: [{label: '最新地址', value: 'https://game.aidouguo.com', url: 'https://game.aidouguo.com', primary: true},
                                                  {label: '备用地址', value: 'https://game.aidouguo.abrdns.com', url: 'https://game.aidouguo.abrdns.com'}], navs: [], updated_text: ''}}
 };
+/* 两站地址聚合槽位：由抖果短剧管理后台「防走丢 → 一键发布到两站 + 聚合页」经 GitHub 接口自动改写，请勿手改 BEGIN / END 标记。
+   槽位内是单行 var DG_LOSTNAV_HUB = {"sites":{drama:[…], game:[…]},"updated_text":"…"}; （条目字段同上面 entries）。
+   没有槽位数据（初始为空对象）或数据非法时，沿用上面的硬编码地址。 */
+/*__DG_LOSTNAV_HUB_DATA_BEGIN__*/var DG_LOSTNAV_HUB = {};/*__DG_LOSTNAV_HUB_DATA_END__*/
 var LANG = 'zh';
 var words = I18N[LANG];
 
@@ -269,7 +273,7 @@ function paintState(card) {
   var text = {pending: words.stateSyncing, ok: words.stateOk, built: words.stateBuilt}[key] || '';
   st.className = 'state ' + key;
   $('.state-text', st).textContent = text;
-  if (key === 'built') st.title = words.stateBuiltTip; else st.removeAttribute('title');
+  if (key === 'built') st.title = (SITES[card.getAttribute('data-site')] || {}).hubbed ? words.stateHubTip : words.stateBuiltTip; else st.removeAttribute('title');
 }
 function setState(slug, key) { var st = $('.state', siteCard(slug)); st.setAttribute('data-state', key); paintState(siteCard(slug)); }
 
@@ -343,6 +347,28 @@ function parsePage(text) {
   if (!out.entries.length) throw new Error('empty entries');
   return out;
 }
+
+/* 把两站地址聚合槽位（DG_LOSTNAV_HUB）写进各站 fallback：子页读取失败时显示的就是两站后台最近一次一键发布的地址，
+   而不是改页面才能更新的硬编码；条目逐条过 safeUrl，没有任何合法 http(s) 条目的站点保持原样 */
+function applyHubData() {
+  var hub = window.DG_LOSTNAV_HUB;
+  if (!hub || !hub.sites || typeof hub.sites !== 'object') return;
+  var updated = String(hub.updated_text || '');
+  Object.keys(SITES).forEach(function (k) {
+    var list = hub.sites[k];
+    if (!Array.isArray(list)) return;
+    var entries = list.map(function (e) {
+      e = e || {};
+      var url = safeUrl(e.url), value = safeUrl(e.value) || String(e.value == null ? '' : e.value).trim();
+      return {label: String(e.label == null ? '' : e.label), value: value, url: url, primary: !!e.primary};
+    }).filter(function (e) { return e.value || e.url; });
+    if (!entries.length) return;
+    if (!entries.some(function (e) { return e.primary; })) entries[0].primary = true;
+    SITES[k].fallback = {brand: SITES[k].brand, entries: entries, navs: [], updated_text: updated};
+    SITES[k].hubbed = true;
+  });
+}
+applyHubData();
 
 function enhance(slug) {
   if (typeof fetch !== 'function') { setState(slug, 'built'); return; }
