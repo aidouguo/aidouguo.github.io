@@ -350,6 +350,16 @@ function parsePage(text) {
       out.navs.push({name: (a.textContent || '').trim(), url: a.getAttribute('href') || ''});
     });
   }
+  /* 发布页镜像（auto=mirror）不是备用地址：旧版子页把它写成地址条目，这里客户端分流进导航区；
+     新版子页 .ln-nav 已含镜像按钮，按 url 去重不会重复 */
+  for (var m = out.entries.length - 1; m >= 0; m--) {
+    if (String(out.entries[m].auto || '') !== 'mirror') continue;
+    var me = out.entries[m], murl = safeUrl(me.url) || safeUrl(me.value) || '';
+    if (murl && !out.navs.some(function (n) { return n.url === murl; })) {
+      out.navs.push({name: String(me.label || ''), url: murl});
+    }
+    out.entries.splice(m, 1);
+  }
   if (!out.entries.length) throw new Error('empty entries');
   return out;
 }
