@@ -190,7 +190,7 @@ var I18N = {
        stateSyncing: '同步中', stateOk: '已同步', stateBuilt: '内置地址',
        stateBuiltTip: '暂时读不到该站的防走丢页，先显示内置地址', stateHubTip: '暂时读不到该站的防走丢页，先显示两站后台最近一次发布的地址', from404: '你访问的旧地址已失效，下面都是最新入口。',
        docTitle: '抖果 · 永不失联（短剧 / 游戏）', langBtn: 'EN', imgTitle: '抖果 · 永不失联', imgSub: '短剧 / 游戏 双站最新地址',
-       imgNav: '导航页', imgUpdated: '更新于'},
+       imgNav: '导航页', imgUpdated: '更新于', imgNavs: '备用导航入口'},
   en: {title: 'Never lose us', subtitle: 'Douguo Drama · Douguo Games', save: 'Save as image', copy: 'Copy', copied: 'Copied',
        bookmark: 'Bookmark this page — whenever a domain changes, find the latest address here.', dramaTag: 'Drama · HD series', gameTag: 'Games · Play instantly',
        mirror: 'Mirror page: https://aidouguo-github-io.aidouguolab.workers.dev/',
@@ -199,7 +199,7 @@ var I18N = {
        stateBuiltTip: 'Could not read this site\'s lost-nav page; showing built-in address', stateHubTip: 'Could not read this site\'s lost-nav page; showing the addresses last published from the admin console',
        from404: 'That old link no longer works — everything below is current.',
        docTitle: 'Douguo · Never Lost (Drama & Games)', langBtn: '中文', imgTitle: 'Douguo · Never lose us', imgSub: 'Latest addresses for Drama & Games',
-       imgNav: 'Navigation page', imgUpdated: 'Updated'}
+       imgNav: 'Navigation page', imgUpdated: 'Updated', imgNavs: 'Backup entrances'}
 };
 /* 站点登记：page = 子页（由各站后台「防走丢 → 一键发布」覆盖），fallback = 无 JS / 子页读取失败时的内置地址
    （备用地址与各站 Caddy 的 SITE_ADDRESS_ALIAS / GAME_SITE_ALIAS 独立站点块对应，改域名时三处同步） */
@@ -344,7 +344,15 @@ function parsePage(text) {
   out.brand = String(d.brand || '');
   out.updated_text = String(d.updated_text || '');
   out.entries = Array.isArray(d.entries) ? d.entries : [];
-  if (typeof DOMParser !== 'undefined') {
+  /* 新版子页（2026-12-14 起）DATA 自带 navs（含指向子页自身的 GitHub Pages 入口，.ln-nav 按钮里没有它）；
+     旧版子页没有该字段，仍按下面的 .ln-nav + 地址条目 mirror 分流取 */
+  if (Array.isArray(d.navs) && d.navs.length) {
+    d.navs.forEach(function (n) {
+      n = n || {};
+      var url = String(n.url || '').trim();
+      if (url) out.navs.push({name: String(n.label || n.name || '').trim() || url, url: url});
+    });
+  } else if (typeof DOMParser !== 'undefined') {
     var doc = new DOMParser().parseFromString(text, 'text/html');
     $all('.ln-nav', doc).forEach(function (a) {
       out.navs.push({name: (a.textContent || '').trim(), url: a.getAttribute('href') || ''});
@@ -438,6 +446,16 @@ function cardMarkup() {
       h += '<span style="flex:none;width:92px;font-size:13px;font-weight:600;color:#ff6a3d">' + esc(it.label) + '</span>';
       h += '<span style="flex:1;font-size:14px;word-break:break-all">' + esc(it.value) + '</span></div>';
     });
+    /* 备用导航入口（GitHub Pages / GitLab Pages 等）：图片里点不了，按「名称 + 完整地址」逐行写出 */
+    var navs = siteNavs(d);
+    if (navs.length) {
+      h += '<div style="margin-top:18px;padding-top:14px;border-top:1px solid #2c2833;font-size:12px;font-weight:600;color:#a29daa">' + esc(words.imgNavs) + '</div>';
+      navs.forEach(function (n) {
+        h += '<div style="margin-top:12px;padding-bottom:10px;border-bottom:1px dashed #2c2833;display:flex;align-items:flex-start;gap:10px">';
+        h += '<span style="flex:none;width:92px;font-size:13px;font-weight:600;color:#ff6a3d;overflow-wrap:anywhere">' + esc(n.name) + '</span>';
+        h += '<span style="flex:1;font-size:14px;word-break:break-all">' + esc(n.url) + '</span></div>';
+      });
+    }
   });
   h += '<div style="margin-top:18px;padding-top:12px;border-top:1px solid #2c2833;font-size:12px;color:#a29daa;word-break:break-all">' + esc(words.imgNav + '：' + pageUrl()) + '</div>';
   h += '</div>';
@@ -485,9 +503,25 @@ function saveImage() {
 }
 function plainAddresses() {
   return ['drama', 'game'].map(function (slug) {
-    var d = SITES[slug].data || SITES[slug].fallback;
-    return (d.brand || SITES[slug].brand) + '\n' + (d.entries || []).map(function (x) { return x.label + ': ' + x.value; }).join('\n');
+    var d = SITES[slug].data || SITES[slug].fallback, entries = d.entries || [];
+    var lines = (d.brand || SITES[slug].brand) + '\n' + entries.map(function (x) { return x.label + ': ' + x.value; }).join('\n');
+    var navs = siteNavs(d);
+    if (navs.length) lines += '\n' + words.imgNavs + '\n' + navs.map(function (n) { return n.name + ': ' + n.url; }).join('\n');
+    return lines;
   }).join('\n\n') + '\n\n' + words.imgNav + ': ' + pageUrl();
+}
+/* 某站要写进图片 / 文本的备用导航入口：按地址去重，并排除与本站地址条目重复的 */
+function siteNavs(d) {
+  var seen = {}, out = [], vals = {};
+  (d.entries || []).forEach(function (e) { vals[String(e.value || '').trim()] = true; });
+  (d.navs || []).forEach(function (n) {
+    n = n || {};
+    var url = String(n.url || '').trim();
+    if (!url || seen[url] || vals[url]) return;
+    seen[url] = true;
+    out.push({name: String(n.name || '').trim() || url, url: url});
+  });
+  return out;
 }
 $('#saveBtn').addEventListener('click', saveImage);
 
