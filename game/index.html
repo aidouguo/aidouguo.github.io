@@ -84,7 +84,7 @@ font-size:12.5px;line-height:1.6;color:var(--muted)}
   <div class="ln-foot">抖果游戏 · 更新于 2026-12-14 06:38</div>
 </div>
 <script>
-var DATA = {"brand": "抖果游戏", "title": "永不失联 · 收藏保存地址", "entries": [{"label": "最新地址", "value": "https://game.aidouguo.com", "url": "https://game.aidouguo.com", "primary": true, "copy": false}, {"label": "备用地址1", "value": "https://game.aidouguo.abrdns.com", "url": "https://game.aidouguo.abrdns.com", "primary": false, "copy": true}, {"label": "备用地址2", "value": "https://game.aidouguo.cloud-ip.cc", "url": "https://game.aidouguo.cloud-ip.cc", "primary": false, "copy": true}, {"label": "备用地址3", "value": "https://game.aidouguo.localhost.cc", "url": "https://game.aidouguo.localhost.cc", "primary": false, "copy": true}, {"label": "发布页镜像", "value": "https://aidouguo-github-io.aidouguolab.workers.dev/game/", "url": "https://aidouguo-github-io.aidouguolab.workers.dev/game/", "primary": false, "copy": true, "auto": "mirror"}], "updated_text": "2026-12-14 06:38", "lang": "zh", "self_url": "https://aidouguo.github.io/game/", "self_label": "防走丢页地址"};
+var DATA = {"brand": "抖果游戏", "title": "永不失联 · 收藏保存地址", "entries": [{"label": "最新地址", "value": "https://game.aidouguo.com", "url": "https://game.aidouguo.com", "primary": true, "copy": false}, {"label": "备用地址1", "value": "https://game.aidouguo.abrdns.com", "url": "https://game.aidouguo.abrdns.com", "primary": false, "copy": true}, {"label": "备用地址2", "value": "https://game.aidouguo.cloud-ip.cc", "url": "https://game.aidouguo.cloud-ip.cc", "primary": false, "copy": true}, {"label": "备用地址3", "value": "https://game.aidouguo.localhost.cc", "url": "https://game.aidouguo.localhost.cc", "primary": false, "copy": true}, {"label": "发布页镜像", "value": "https://aidouguo-github-io.aidouguolab.workers.dev/game/", "url": "https://aidouguo-github-io.aidouguolab.workers.dev/game/", "primary": false, "copy": true, "auto": "mirror"}], "updated_text": "2026-12-14 06:38", "lang": "zh", "self_url": "https://aidouguo.github.io/game/", "self_label": "防走丢页地址", "navs": [{"label": "GitHub Pages", "url": "https://aidouguo.github.io/game/"}, {"label": "GitLab Pages", "url": "https://aidouguo.aidouguolab.workers.dev/game/"}, {"label": "发布页镜像", "url": "https://aidouguo-github-io.aidouguolab.workers.dev/game/"}], "navs_label": "备用导航入口"};
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
@@ -149,14 +149,16 @@ function cardMarkup() {
   h += '<div style="font-size:24px;font-weight:800;background:linear-gradient(135deg,#ff8a3d,#ff6a3d 45%,#f0315a);';
   h += '-webkit-background-clip:text;background-clip:text;color:transparent">' + esc(DATA.title) + '</div>';
   h += '<div style="margin-top:6px;font-size:14px;color:#a29daa">' + esc(DATA.brand) + '</div>';
-  /* 顺序与页面一致：主推按钮 → 本页地址 → 其余条目；DATA 来自后台配置，拼 innerHTML 前一律转义 */
+  /* 顺序与页面一致：主推按钮 → 本页地址 → 其余条目 → 备用导航入口；DATA 来自后台配置，拼 innerHTML 前一律转义。
+     发布页镜像（auto）不当地址行，由 navsMarkup 连同 GitHub Pages / GitLab Pages 等入口一起列在末尾 */
   for (var i = 0; i < e.length; i++) {
     if (e[i].primary) h += primaryMarkup(e[i]);
   }
   h += selfMarkup();
   for (var j = 0; j < e.length; j++) {
-    if (!e[j].primary) h += rowMarkup(e[j]);
+    if (!e[j].primary && e[j].auto !== 'mirror') h += rowMarkup(e[j]);
   }
+  h += navsMarkup();
   h += '<div style="margin-top:16px;font-size:12px;color:#a29daa;text-align:center">' + esc(DATA.brand) + ' · 更新于 ' + esc(DATA.updated_text) + '</div>';
   h += '</div>';
   return h;
@@ -170,6 +172,21 @@ function rowMarkup(it) {
   return '<div style="margin-top:12px;padding-bottom:10px;border-bottom:1px dashed #2c2833;display:flex;align-items:flex-start;gap:10px">'
     + '<span style="flex:none;width:92px;font-size:13px;font-weight:600;color:#ff6a3d">' + esc(it.label) + '</span>'
     + '<span style="flex:1;font-size:14px;word-break:break-all">' + esc(it.value) + '</span></div>';
+}
+/* 备用导航入口（已登记的 GitHub Pages / GitLab Pages 等发布页 + 发布页镜像）：页面渲染成按钮，图片点不了，
+   按行写出名称和完整地址。DATA.navs 不排除本页自己的发布页——保存的图片无论从哪个入口导出，
+   GitHub / GitLab 两个地址都列全；名称过长在标签列内折行，不压到地址上 */
+function navsMarkup() {
+  var list = DATA.navs || [], h = '', i, n;
+  for (i = 0; i < list.length; i++) {
+    n = list[i];
+    if (!n.url) continue;
+    h += '<div style="margin-top:12px;padding-bottom:10px;border-bottom:1px dashed #2c2833;display:flex;align-items:flex-start;gap:10px">'
+      + '<span style="flex:none;width:92px;font-size:13px;font-weight:600;color:#ff6a3d;overflow-wrap:anywhere">' + esc(n.label) + '</span>'
+      + '<span style="flex:1;font-size:14px;word-break:break-all">' + esc(n.url) + '</span></div>';
+  }
+  if (!h) return '';
+  return '<div style="margin-top:18px;padding-top:14px;border-top:1px solid #2c2833;font-size:12px;font-weight:600;color:#a29daa">' + esc(DATA.navs_label) + '</div>' + h;
 }
 function selfMarkup() {
   if (!DATA.self_url) return '';
@@ -188,6 +205,11 @@ function saveImage() {
       for (var i = 0; i < DATA.entries.length; i++) { if (DATA.entries[i].primary) { at = i + 1; break; } }
       lines.splice(at, 0, DATA.self_label + ': ' + DATA.self_url);
     }
+    /* 备用导航入口与卡片同序排在最后；地址已作为条目出现的（发布页镜像）不重复列 */
+    (DATA.navs || []).forEach(function (n) {
+      for (var k = 0; k < DATA.entries.length; k++) { if (DATA.entries[k].value === n.url) return; }
+      lines.push(n.label + ': ' + n.url);
+    });
     fallbackCopy(lines.join('\n'));
   }
   try {
