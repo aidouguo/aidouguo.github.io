@@ -284,7 +284,10 @@ function renderSite(slug, data) {
   var card = siteCard(slug), site = SITES[slug];
   site.data = data;
   $('.site-brand', card).textContent = data.brand || site.brand;
-  var entries = (data.entries || []).filter(function (e) { return e && String(e.value || '').trim(); });
+  /* 发布页镜像不是备用地址：不出地址条目（子页已把它渲染进 .ln-nav 导航区，随 navs 展示） */
+  var entries = (data.entries || []).filter(function (e) {
+    return e && String(e.value || '').trim() && String(e.auto || '') !== 'mirror';
+  });
   var primary = entries.filter(function (e) { return e.primary; })[0] || entries[0] || site.fallback.entries[0];
   var href = safeUrl(primary.url) || safeUrl(primary.value) || site.fallback.entries[0].url;
   var a = $('.primary', card);
@@ -360,14 +363,21 @@ function applyHubData() {
   Object.keys(SITES).forEach(function (k) {
     var list = hub.sites[k];
     if (!Array.isArray(list)) return;
-    var entries = list.map(function (e) {
+    /* 发布页镜像（auto="mirror"）不是备用地址：分流进 navs，与各站防走丢页的「备用导航入口」同语义 */
+    var entries = [], navs = [];
+    list.forEach(function (e) {
       e = e || {};
       var url = safeUrl(e.url), value = safeUrl(e.value) || String(e.value == null ? '' : e.value).trim();
-      return {label: String(e.label == null ? '' : e.label), value: value, url: url, primary: !!e.primary};
-    }).filter(function (e) { return e.value || e.url; });
+      if (!value && !url) return;
+      if (String(e.auto || '') === 'mirror') {
+        navs.push({name: String(e.label == null ? '' : e.label), url: url || value});
+        return;
+      }
+      entries.push({label: String(e.label == null ? '' : e.label), value: value, url: url, primary: !!e.primary});
+    });
     if (!entries.length) return;
     if (!entries.some(function (e) { return e.primary; })) entries[0].primary = true;
-    SITES[k].fallback = {brand: SITES[k].brand, entries: entries, navs: [], updated_text: updated};
+    SITES[k].fallback = {brand: SITES[k].brand, entries: entries, navs: navs, updated_text: updated};
     SITES[k].hubbed = true;
   });
 }
