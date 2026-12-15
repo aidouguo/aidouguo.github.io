@@ -40,7 +40,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <a class="primary" id="hub" href="https://aidouguo.github.io/">→ 永不失联导航页</a>
   <!-- 静态地址写的是现行形态（用户站根路径）；脚本运行时会按实际站点根改写 -->
   <ul>
-    <!-- 两站地址槽位：由抖果短剧管理后台「防走丢 → 一键发布到两站 + 聚合页」经 GitHub 接口自动改写，请勿手改 BEGIN / END 标记 -->
+    <!-- 两站地址槽位：聚合归属站（两站后台「防走丢」巡检）用服务端内置模板整页生成本文件，槽位内是生成的 <li>；静态仓里的条目只是初始种子，请勿手改 BEGIN / END 标记 -->
     <!--__DG_LOSTNAV_HUB_DRAMA_BEGIN__-->
     <li><b>短剧 · 最新地址</b><a href="https://aidouguo.com" target="_blank" rel="noopener">https://aidouguo.com</a></li>
     <li><b>短剧 · 备用地址1</b><a href="https://aidouguo.abrdns.com" target="_blank" rel="noopener">https://aidouguo.abrdns.com</a></li>
@@ -66,8 +66,8 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
      同一份 404 页要兼容四种部署：
        ① 用户站（根路径部署）   https://<用户>.github.io/…          ← 现行形态（仓库 aidouguo/aidouguo.github.io）
        ② 项目站                 https://<用户>.github.io/<仓库>/…    ← 改名前的旧形态（仓库 aidouguo/aidouguopage）
-       ③ 自定义域名（根路径部署）
-       ④ GitLab 项目站          https://<ns>.gitlab.io/<项目>/…      ← gitlab.com/aidouguo/aidouguo 镜像站
+       ③ 自定义域名 / Cloudflare（根路径部署） https://aidouguo.aidouguolab.workers.dev/…  ← gitlab.com/aidouguo/aidouguo 镜像站（现行）
+       ④ GitLab Pages           https://<任意主机>/<项目>/…          ← 真实地址由两站后台「防走丢」巡检探测后写入下方 ROOTS（主机名 → 站点根路径）
      仓库由项目站改名为用户站后，GitHub 不会把旧的 https://<用户>.github.io/aidouguopage/… 转到新地址，
      而是落到用户站的这张 404 页，所以带旧仓库名前缀的收藏链接在这里改写：
        /aidouguopage/drama/** → /drama/     /aidouguopage/game/** → /game/     /aidouguopage/** → /
@@ -82,11 +82,15 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
   var origin = location.protocol + '//' + location.host;
   var path = location.pathname || '/';
-  /* 站点根（以 / 结尾）：默认根路径部署；GitLab 项目站固定挂在 /<项目名>/ 之下，
+  /* 站点根（以 / 结尾）：默认根路径部署；GitLab Pages 固定挂在 /<项目名>/ 之下，
      失效深链的第一段就是项目名（drama / game 除外——那是站点自身的子页，说明是根路径形态）。 */
+  /* 已知站点根（主机名 → 站点根路径）：聚合归属站探测到 GitLab Pages 真实地址后写入；没登记的主机按 gitlab.io 项目站规则推断 */
+  /*__DG_LOSTNAV_HUB_ROOTS_BEGIN__*/var ROOTS = {};/*__DG_LOSTNAV_HUB_ROOTS_END__*/
   var base = '/';
   var m = path.match(/^\/aidouguopage(?:\/|$)/i);
-  if (!m && /(^|\.)gitlab\.io$/i.test(location.hostname)) {
+  var host = String(location.hostname || '').toLowerCase();
+  if (!m && Object.prototype.hasOwnProperty.call(ROOTS, host)) base = ROOTS[host];
+  else if (!m && /(^|\.)gitlab\.io$/i.test(location.hostname)) {
     var seg0 = (path.split('/')[1] || '').toLowerCase();
     if (seg0 && !Object.prototype.hasOwnProperty.call(NAMES, seg0)) base = '/' + seg0 + '/';
   }
